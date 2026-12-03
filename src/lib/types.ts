@@ -1,0 +1,256 @@
+export interface LunchBoxTiers {
+  classic: number;
+  deluxe: number;
+  ultimate: number;
+  confirmed: boolean;
+}
+
+export interface LunchSpecialOffer {
+  enabled: boolean;
+  title: string;
+  price: number;
+  description: string;
+  confirmed: boolean;
+}
+
+export interface LocationData {
+  id: string;
+  slug: string;
+  name: string;
+  neighborhoodTag: string;
+  address: string;
+  cityState: string;
+  zipCode: string; // Optional until confirmed
+  phone: string; // Editable placeholder when empty
+  email: string; // Editable placeholder when empty
+  hours: string; // Editable placeholder when empty
+  holidayHours: string;
+  orderingUrl: string;
+  cateringUrl: string;
+  mapsDirectionsUrl: string;
+  googleReviewUrl?: string;
+  // Approximate street coordinates used strictly for opt-in client-side nearest-location distance sorting
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+  storePhotoUrl: string;
+  storePhotoAlt: string;
+  services: string[];
+  nearbyLandmarks: string[]; // Only verified landmarks added by owner
+  cateringNote: string;
+  lunchBoxPricing: LunchBoxTiers;
+  lunchSpecial: LunchSpecialOffer;
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export interface MenuCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  imageUrl: string;
+  imageAlt: string;
+  visible: boolean;
+  sortOrder: number;
+}
+
+export interface MenuItem {
+  id: string;
+  categoryId: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  imageAlt: string;
+  basePrice: number | null;
+  // Optional location-specific price overrides keyed by location slug
+  locationPrices: Record<string, number | null>;
+  // Empty array means available at all locations; otherwise restricted to listed slugs
+  availableAtLocations: string[];
+  tags: string[]; // e.g. "Housemade", "Spicy", "Vegetarian"
+  isPlaceholder?: boolean;
+  visible: boolean;
+  sortOrder: number;
+}
+
+export interface MenuAddon {
+  id: string;
+  name: string;
+  price: number;
+  confirmed: boolean;
+  visible: boolean;
+}
+
+export interface PromotionItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  categoryLabel: string; // e.g., "Holiday Special", "Lunch Promotion", "Limited-Time Box"
+  badgeText: string;
+  imageUrl: string;
+  imageAlt: string;
+  priceHighlight: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD (auto-expires after this date in NYC time)
+  locationSlug: string; // "all" or specific location slug
+  active: boolean;
+}
+
+export interface VerifiedReview {
+  id: string;
+  authorName: string;
+  locationName: string;
+  quote: string;
+  sourceLabel: string; // e.g., "Verified Guest" or "Google Review"
+  dateLabel: string;
+}
+
+export interface SocialChannels {
+  instagramUrl: string;
+  instagramHandle: string;
+  tiktokUrl: string;
+  tiktokHandle: string;
+  rednoteUrl: string;
+  rednoteHandle: string;
+  sectionTitle: string;
+  sectionSubtitle: string;
+}
+
+export interface CateringSettings {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImageUrl: string;
+  heroImageAlt: string;
+  externalCateringUrl: string;
+  externalCateringLabel: string;
+  corporateNote: string;
+  eventTypes: Array<{
+    title: string;
+    description: string;
+  }>;
+  packageNote: string;
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export interface HomepageContent {
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroImageUrl: string;
+  heroImageAlt: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  categoriesHeading: string;
+  categoriesSubheading: string;
+  housemadeEyebrow: string;
+  housemadeHeading: string;
+  housemadeBody: string;
+  housemadePillars: Array<{
+    title: string;
+    description: string;
+  }>;
+  housemadeImageUrl: string;
+  housemadeImageAlt: string;
+  lunchHeading: string;
+  lunchSubheading: string;
+  lunchImageUrl: string;
+  lunchImageAlt: string;
+  locationsHeading: string;
+  locationsSubheading: string;
+  cateringHeading: string;
+  cateringSubheading: string;
+  cateringImageUrl: string;
+  cateringImageAlt: string;
+}
+
+export interface StoryPageContent {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImageUrl: string;
+  introParagraph: string;
+  sections: Array<{
+    title: string;
+    body: string;
+  }>;
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export interface RewardsPageContent {
+  enabled: boolean;
+  heroTitle: string;
+  heroSubtitle: string;
+  statusNote: string;
+  benefits: Array<{
+    title: string;
+    description: string;
+  }>;
+  ctaLabel: string;
+  ctaUrl: string;
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export interface SiteSettings {
+  brandName: string;
+  tagline: string;
+  primaryDomain: string;
+  secondaryDomain: string;
+  logoUrl: string;
+  logoAlt: string;
+  generalEmail: string;
+  footerSummary: string;
+  copyrightText: string;
+  privacyPolicyUpdated: string;
+  privacyPolicyContent: string;
+  defaultSeoTitle: string;
+  defaultSeoDescription: string;
+}
+
+export interface SiteContent {
+  version: number;
+  updatedAt: string;
+  settings: SiteSettings;
+  homepage: HomepageContent;
+  story: StoryPageContent;
+  rewards: RewardsPageContent;
+  catering: CateringSettings;
+  social: SocialChannels;
+  reviews: {
+    enabled: boolean;
+    heading: string;
+    subheading: string;
+    items: VerifiedReview[];
+  };
+  categories: MenuCategory[];
+  menuItems: MenuItem[];
+  addons: MenuAddon[];
+  promotions: PromotionItem[];
+  locations: LocationData[];
+}
+
+export interface RevisionSnapshot {
+  id: string;
+  createdAt: string;
+  note: string;
+  content: SiteContent;
+}
+
+export interface CateringInquiry {
+  id: string;
+  createdAt: string;
+  customerName: string;
+  companyName: string;
+  email: string;
+  phone: string;
+  eventDateTime: string;
+  guestCount: string;
+  preferredLocationSlug: string;
+  preferredLocationName: string;
+  notes: string;
+  emailDispatched: boolean;
+  emailStatusNote: string;
+}

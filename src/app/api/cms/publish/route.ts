@@ -1,0 +1,39 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { isAuthenticatedAdmin } from "@/lib/auth";
+import { publishDraftContent } from "@/lib/cms-store";
+
+export async function POST(request: Request) {
+  if (!(await isAuthenticatedAdmin())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const body = (await request.json().catch(() => ({}))) as { note?: string };
+    const note =
+      typeof body.note === "string" && body.note.trim()
+        ? body.note.trim().slice(0, 120)
+        : "Published from Admin CMS";
+
+    const result = await publishDraftContent(note);
+
+    // Revalidate all public pages immediately
+    revalidatePath("/", "layout");
+    revalidatePath("/menu");
+    revalidatePath("/locations");
+    revalidatePath("/catering");
+    revalidatePath("/our-story");
+    revalidatePath("/rewards");
+    revalidatePath("/contact");
+    revalidatePath("/privacy-policy");
+    for (const loc of result.published.locations) {
+      revalidatePath(`/locations/${loc.slug}`);
+    }
+
+    return NextResponse.json(result);
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to publish changes." },
+      { status: 500 }
+    );
+  }
+}

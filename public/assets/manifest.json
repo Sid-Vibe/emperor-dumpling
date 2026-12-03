@@ -1,0 +1,645 @@
+{
+  "logo": "/assets/brand/logo.png",
+  "items": [
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Apple Pie",
+      "origName": "Copy of Apple Pie.jpeg",
+      "url": "/assets/food/dessert/apple-pie.jpg",
+      "bytes": 11380062
+    },
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Cheesecake",
+      "origName": "Copy of Cheesecake.jpeg",
+      "url": "/assets/food/dessert/cheesecake.jpg",
+      "bytes": 7477958
+    },
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Coconut Ripieno",
+      "origName": "Copy of  Coconut Ripieno",
+      "url": "/assets/food/dessert/coconut-ripieno.jpg",
+      "bytes": 11985332
+    },
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Mochi",
+      "origName": "Copy of Mochi.jpg",
+      "url": "/assets/food/dessert/mochi.jpg",
+      "bytes": 13541901
+    },
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Pumpkin Cake",
+      "origName": "Copy of Pumpkin Cake.jpeg",
+      "url": "/assets/food/dessert/pumpkin-cake.jpg",
+      "bytes": 3984548
+    },
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Sesame Ball",
+      "origName": "Copy of Sesame Ball.jpg",
+      "url": "/assets/food/dessert/sesame-ball.jpg",
+      "bytes": 1097596
+    },
+    {
+      "folder": "Dessert",
+      "folderSlug": "dessert",
+      "title": "Tiramisu",
+      "origName": "Copy of Tiramisu.jpeg",
+      "url": "/assets/food/dessert/tiramisu.jpg",
+      "bytes": 10239997
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Bok Choy Pork Bun",
+      "origName": "Copy of Bok Choy Pork Bun.jpg",
+      "url": "/assets/food/dim-sum/bok-choy-pork-bun.jpg",
+      "bytes": 60475
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Crystal Shrimp Dumpling",
+      "origName": "Copy of Crystal Shrimp Dumpling.jpg",
+      "url": "/assets/food/dim-sum/crystal-shrimp-dumpling.jpg",
+      "bytes": 1266319
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Pork & Shrimp Sul Mal (4 Pieces)",
+      "origName": "Copy of Pork & Shrimp Sul Mal (4 Pieces).jpg",
+      "url": "/assets/food/dim-sum/pork-shrimp-sul-mal-4-pieces.jpg",
+      "bytes": 1191066
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Roast Pork Bun",
+      "origName": "Copy of Roast Pork Bun.jpg",
+      "url": "/assets/food/dim-sum/roast-pork-bun.jpg",
+      "bytes": 12898710
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Scallion Pancake",
+      "origName": "Copy of Scallion Pancake.jpg",
+      "url": "/assets/food/dim-sum/scallion-pancake.jpg",
+      "bytes": 1455615
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Soup Pork Bun",
+      "origName": "Copy of Soup Pork Bun.jpg",
+      "url": "/assets/food/dim-sum/soup-pork-bun.jpg",
+      "bytes": 13685485
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Spring Roll",
+      "origName": "Copy of Spring Roll.jpg",
+      "url": "/assets/food/dim-sum/spring-roll.jpg",
+      "bytes": 13460825
+    },
+    {
+      "folder": "Dim Sum",
+      "folderSlug": "dim-sum",
+      "title": "Sticky Rice with Chicken",
+      "origName": "Copy of Sticky Rice with Chicken.jpg",
+      "url": "/assets/food/dim-sum/sticky-rice-with-chicken.jpg",
+      "bytes": 1310271
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "Chicken Dumpling",
+      "origName": "Copy of Chicken Dumpling.jpg",
+      "url": "/assets/food/dumpling/chicken-dumpling.jpg",
+      "bytes": 59820
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "House Shrimp Pork Mushrooms Dumpling",
+      "origName": "Copy of House Shrimp Pork Mushrooms Dumpling.jpg",
+      "url": "/assets/food/dumpling/house-shrimp-pork-mushrooms-dumpling.jpg",
+      "bytes": 60204
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "Pork and Bok Choy",
+      "origName": "Copy of Pork and Bok Choy.jpg",
+      "url": "/assets/food/dumpling/pork-and-bok-choy.jpg",
+      "bytes": 18222
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "Pork and Chives",
+      "origName": "Copy of Pork and Chives.jpg",
+      "url": "/assets/food/dumpling/pork-and-chives.jpg",
+      "bytes": 69123
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "Shrimp Dumpling",
+      "origName": "Copy of Shrimp Dumpling.jpg",
+      "url": "/assets/food/dumpling/shrimp-dumpling.jpg",
+      "bytes": 63670
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "Spices Beef Dumpling",
+      "origName": "Copy of Spices Beef Dumpling.jpg",
+      "url": "/assets/food/dumpling/spices-beef-dumpling.jpg",
+      "bytes": 59934
+    },
+    {
+      "folder": "Dumpling",
+      "folderSlug": "dumpling",
+      "title": "Vegetarian Dumpling",
+      "origName": "Copy of Vegetarian Dumpling.jpg",
+      "url": "/assets/food/dumpling/vegetarian-dumpling.jpg",
+      "bytes": 70098
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "Beef Fried Rice",
+      "origName": "Copy of Beef Fried Rice.jpg",
+      "url": "/assets/food/fried-rice/beef-fried-rice.jpg",
+      "bytes": 13905660
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "Chicken Fried Rice",
+      "origName": "Copy of Chicken Fried Rice.jpg",
+      "url": "/assets/food/fried-rice/chicken-fried-rice.jpg",
+      "bytes": 14692313
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "House Fried Rice",
+      "origName": "Copy of House Fried Rice.jpg",
+      "url": "/assets/food/fried-rice/house-fried-rice.jpg",
+      "bytes": 1258698
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "Plain Fried Rice",
+      "origName": "Copy of Plain Fried Rice.jpg",
+      "url": "/assets/food/fried-rice/plain-fried-rice.jpg",
+      "bytes": 14382914
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "Roast Pork Fried Rice",
+      "origName": "Copy of Roast Pork Fried Rice.jpeg",
+      "url": "/assets/food/fried-rice/roast-pork-fried-rice.jpg",
+      "bytes": 3570657
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "Shrimp Fried Rice",
+      "origName": "Copy of Shrimp Fried Rice.jpg",
+      "url": "/assets/food/fried-rice/shrimp-fried-rice.jpg",
+      "bytes": 14878316
+    },
+    {
+      "folder": "Fried Rice",
+      "folderSlug": "fried-rice",
+      "title": "Vegetable Fried Rice",
+      "origName": "Copy of Vegetable Fried Rice.jpeg",
+      "url": "/assets/food/fried-rice/vegetable-fried-rice.jpg",
+      "bytes": 3647308
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Beef Pan Fried Lo Mein Noodle",
+      "origName": "Copy of Beef Pan Fried Lo Mein Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/beef-pan-fried-lo-mein-noodle.jpg",
+      "bytes": 16221051
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Beef Pan Fried Rice Noodle",
+      "origName": "Copy of Beef Pan Fried Rice Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/beef-pan-fried-rice-noodle.jpg",
+      "bytes": 1287536
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Chicken Pan Fried Lo Mein Noodle",
+      "origName": "Copy of Chicken Pan Fried Lo Mein Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/chicken-pan-fried-lo-mein-noodle.jpg",
+      "bytes": 16348540
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Chicken Pan Fried Rice Noodle",
+      "origName": "Copy of Chicken Pan Fried Rice Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/chicken-pan-fried-rice-noodle.jpg",
+      "bytes": 15662898
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "House Pan Fried Lo Mein",
+      "origName": "Copy of House Pan Fried Lo Mein.jpg",
+      "url": "/assets/food/lo-mein-noodle/house-pan-fried-lo-mein.jpg",
+      "bytes": 15730900
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "House Pan Fried Rice Noodle",
+      "origName": "Copy of House Pan Fried Rice Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/house-pan-fried-rice-noodle.jpg",
+      "bytes": 15361855
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Shrimp Pan Fried Lo Mein Noodle",
+      "origName": "Copy of Shrimp Pan Fried Lo Mein Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/shrimp-pan-fried-lo-mein-noodle.jpg",
+      "bytes": 1302003
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Shrimp Pan Fried Rice Noodle",
+      "origName": "Copy of Shrimp Pan Fried Rice Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/shrimp-pan-fried-rice-noodle.jpg",
+      "bytes": 16018754
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Sin Chew Pan Fried Rice Noodles",
+      "origName": "Copy of Sin Chew Pan Fried Rice Noodles.jpg",
+      "url": "/assets/food/lo-mein-noodle/sin-chew-pan-fried-rice-noodles.jpg",
+      "bytes": 1323331
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Vegetable Pan Fried Lo Mein Noodle",
+      "origName": "Copy of Vegetable Pan Fried Lo Mein Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/vegetable-pan-fried-lo-mein-noodle.jpg",
+      "bytes": 1315523
+    },
+    {
+      "folder": "Lo-Mein Noodle",
+      "folderSlug": "lo-mein-noodle",
+      "title": "Vegetable Pan Fried Rice Noodle",
+      "origName": "Copy of Vegetable Pan Fried Rice Noodle.jpg",
+      "url": "/assets/food/lo-mein-noodle/vegetable-pan-fried-rice-noodle.jpg",
+      "bytes": 15631472
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Chicken Broccoli Over Rice",
+      "origName": "Copy of Chicken Broccoli Over Rice.jpg",
+      "url": "/assets/food/lunch-special/chicken-broccoli-over-rice.jpg",
+      "bytes": 1300970
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Curry Chicken Over Rice",
+      "origName": "Copy of Curry Chicken Over Rice.jpg",
+      "url": "/assets/food/lunch-special/curry-chicken-over-rice.jpg",
+      "bytes": 14038277
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Fried Chicken Wings",
+      "origName": "Copy of Fried Chicken Wings.jpg",
+      "url": "/assets/food/lunch-special/fried-chicken-wings.jpg",
+      "bytes": 16772950
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "General Tso\u2019s Chicken",
+      "origName": "Copy of General Tso\u2019s Chicken.jpg",
+      "url": "/assets/food/lunch-special/general-tso-s-chicken.jpg",
+      "bytes": 14435741
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Green Pepper Steak Over Rice",
+      "origName": "Copy of Green Pepper Steak Over Rice.jpg",
+      "url": "/assets/food/lunch-special/green-pepper-steak-over-rice.jpg",
+      "bytes": 15852085
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Mala Spicy Chicken Over Rice",
+      "origName": "Copy of Mala Spicy Chicken Over Rice.jpeg",
+      "url": "/assets/food/lunch-special/mala-spicy-chicken-over-rice.jpg",
+      "bytes": 3489310
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Mapo Tofu w. Minced Beef Over Rice",
+      "origName": "Copy of Mapo Tofu w. Minced Beef Over Rice.jpeg",
+      "url": "/assets/food/lunch-special/mapo-tofu-w-minced-beef-over-rice.jpg",
+      "bytes": 3469510
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Mongolian Beef Over Rice",
+      "origName": "Copy of Mongolian Beef Over Rice.jpg",
+      "url": "/assets/food/lunch-special/mongolian-beef-over-rice.jpg",
+      "bytes": 15317562
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Pork Ribs Over Rice",
+      "origName": "Copy of Pork Ribs Over Rice.jpg",
+      "url": "/assets/food/lunch-special/pork-ribs-over-rice.jpg",
+      "bytes": 13822912
+    },
+    {
+      "folder": "Lunch Special",
+      "folderSlug": "lunch-special",
+      "title": "Sweet & Sour Chicken",
+      "origName": "Copy of Sweet & Sour Chicken.jpeg",
+      "url": "/assets/food/lunch-special/sweet-sour-chicken.jpg",
+      "bytes": 4212943
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Baby Shrimp w. Hot Pepper Peanuts Over Rice",
+      "origName": "Copy of Copy of Baby Shrimp w. Hot Pepper Peanuts Over Rice.jpg",
+      "url": "/assets/food/main-menu/baby-shrimp-w-hot-pepper-peanuts-over-rice.jpg",
+      "bytes": 15870904
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Beef Broccoli Over Rice",
+      "origName": "Copy of Copy of Beef Broccoli Over Rice.jpg",
+      "url": "/assets/food/main-menu/beef-broccoli-over-rice.jpg",
+      "bytes": 15971817
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Chicken Broccoli Over Rice",
+      "origName": "Copy of Copy of Chicken Broccoli Over Rice.jpg",
+      "url": "/assets/food/main-menu/chicken-broccoli-over-rice.jpg",
+      "bytes": 1300970
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Chicken Teriyaki Over Rice",
+      "origName": "Copy of Copy of Chicken Teriyaki Over Rice.jpg",
+      "url": "/assets/food/main-menu/chicken-teriyaki-over-rice.jpg",
+      "bytes": 15332553
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Curry Chicken Over Rice",
+      "origName": "Copy of Copy of Curry Chicken Over Rice.jpg",
+      "url": "/assets/food/main-menu/curry-chicken-over-rice.jpg",
+      "bytes": 14038277
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Fried Chicken Wings",
+      "origName": "Copy of Copy of Fried Chicken Wings.jpg",
+      "url": "/assets/food/main-menu/fried-chicken-wings.jpg",
+      "bytes": 16772950
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Fried Pork Chop Over Rice",
+      "origName": "Copy of Copy of Fried Pork Chop Over Rice.jpg",
+      "url": "/assets/food/main-menu/fried-pork-chop-over-rice.jpg",
+      "bytes": 16367721
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "General Tso\u2019s Chicken",
+      "origName": "Copy of Copy of General Tso\u2019s Chicken.jpg",
+      "url": "/assets/food/main-menu/general-tso-s-chicken.jpg",
+      "bytes": 14435741
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Green Pepper Steak Over Rice",
+      "origName": "Copy of Copy of Green Pepper Steak Over Rice.jpg",
+      "url": "/assets/food/main-menu/green-pepper-steak-over-rice.jpg",
+      "bytes": 15852085
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Grilled Eel Over Rice",
+      "origName": "Copy of Copy of Grilled Eel Over Rice.jpg",
+      "url": "/assets/food/main-menu/grilled-eel-over-rice.jpg",
+      "bytes": 14904613
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Mala Spicy Chicken Over Rice",
+      "origName": "Copy of Copy of Mala Spicy Chicken Over Rice.jpeg",
+      "url": "/assets/food/main-menu/mala-spicy-chicken-over-rice.jpg",
+      "bytes": 3489310
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Mapo Tofu w. Minced Beef Over Rice",
+      "origName": "Copy of Copy of Mapo Tofu w. Minced Beef Over Rice.jpeg",
+      "url": "/assets/food/main-menu/mapo-tofu-w-minced-beef-over-rice.jpg",
+      "bytes": 3469510
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Mix Veggie w. Tofu",
+      "origName": "Copy of Copy of Mix Veggie w. Tofu.jpeg",
+      "url": "/assets/food/main-menu/mix-veggie-w-tofu.jpg",
+      "bytes": 3392996
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Mongolian Beef Over Rice",
+      "origName": "Copy of Copy of Mongolian Beef Over Rice.jpg",
+      "url": "/assets/food/main-menu/mongolian-beef-over-rice.jpg",
+      "bytes": 15317562
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Orange Chicken",
+      "origName": "Copy of Copy of Orange Chicken.jpeg",
+      "url": "/assets/food/main-menu/orange-chicken.jpg",
+      "bytes": 4340500
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Pork Ribs Over Rice",
+      "origName": "Copy of Copy of Pork Ribs Over Rice.jpg",
+      "url": "/assets/food/main-menu/pork-ribs-over-rice.jpg",
+      "bytes": 13822912
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Roast Duck Over Rice",
+      "origName": "Copy of Copy of Roast Duck Over Rice.jpg",
+      "url": "/assets/food/main-menu/roast-duck-over-rice.jpg",
+      "bytes": 1199118
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Roast Pork Over Rice",
+      "origName": "Copy of Copy of Roast Pork Over Rice.jpg",
+      "url": "/assets/food/main-menu/roast-pork-over-rice.jpg",
+      "bytes": 1258395
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Salmon Teriyaki Over Rice",
+      "origName": "Copy of Copy of Salmon Teriyaki Over Rice.jpg",
+      "url": "/assets/food/main-menu/salmon-teriyaki-over-rice.jpg",
+      "bytes": 15499753
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Sesame Chicken Over Rice",
+      "origName": "Copy of Copy of Sesame Chicken Over Rice.jpg",
+      "url": "/assets/food/main-menu/sesame-chicken-over-rice.jpg",
+      "bytes": 1266241
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Shrimp Broccoli Over Rice",
+      "origName": "Copy of Copy of Shrimp Broccoli Over Rice.jpg",
+      "url": "/assets/food/main-menu/shrimp-broccoli-over-rice.jpg",
+      "bytes": 1253434
+    },
+    {
+      "folder": "Main Menu",
+      "folderSlug": "main-menu",
+      "title": "Sweet & Sour Chicken",
+      "origName": "Copy of Copy of Sweet & Sour Chicken.jpeg",
+      "url": "/assets/food/main-menu/sweet-sour-chicken.jpg",
+      "bytes": 4212943
+    },
+    {
+      "folder": "Soups",
+      "folderSlug": "soups",
+      "title": "Egg Drop Soup",
+      "origName": "Copy of Egg Drop Soup.jpeg",
+      "url": "/assets/food/soups/egg-drop-soup.jpg",
+      "bytes": 3416743
+    },
+    {
+      "folder": "Soups",
+      "folderSlug": "soups",
+      "title": "Hot & Sour Soup",
+      "origName": "Copy of Hot & Sour Soup.jpg",
+      "url": "/assets/food/soups/hot-sour-soup.jpg",
+      "bytes": 10705323
+    },
+    {
+      "folder": "Soups",
+      "folderSlug": "soups",
+      "title": "Miso Soup",
+      "origName": "Copy of Miso Soup.jpg",
+      "url": "/assets/food/soups/miso-soup.jpg",
+      "bytes": 12116964
+    },
+    {
+      "folder": "Soups Noodle",
+      "folderSlug": "soups-noodle",
+      "title": "Hong Kong Wonton Noodle or Rice Noodle",
+      "origName": "Copy of Hong Kong Wonton Noodle or Rice Noodle.jpg",
+      "url": "/assets/food/soups-noodle/hong-kong-wonton-noodle-or-rice-noodle.jpg",
+      "bytes": 1284356
+    },
+    {
+      "folder": "Soups Noodle",
+      "folderSlug": "soups-noodle",
+      "title": "Japanese Style Noodle",
+      "origName": "Copy of Japanese Style Noodle.jpg",
+      "url": "/assets/food/soups-noodle/japanese-style-noodle.jpg",
+      "bytes": 1222755
+    },
+    {
+      "folder": "Soups Noodle",
+      "folderSlug": "soups-noodle",
+      "title": "Roast Duck Noodle or Rice Noodle",
+      "origName": "Copy of Roast Duck Noodle or Rice Noodle.jpg",
+      "url": "/assets/food/soups-noodle/roast-duck-noodle-or-rice-noodle.jpg",
+      "bytes": 1176595
+    },
+    {
+      "folder": "Soups Noodle",
+      "folderSlug": "soups-noodle",
+      "title": "Roast Pork Noodle or Rice Noodle",
+      "origName": "Copy of Roast Pork Noodle or Rice Noodle.jpg",
+      "url": "/assets/food/soups-noodle/roast-pork-noodle-or-rice-noodle.jpg",
+      "bytes": 15233929
+    },
+    {
+      "folder": "Soups Noodle",
+      "folderSlug": "soups-noodle",
+      "title": "Taiwanese Beef Noodle or Rice Noodle",
+      "origName": "Copy of Taiwanese Beef Noodle or Rice Noodle.jpeg",
+      "url": "/assets/food/soups-noodle/taiwanese-beef-noodle-or-rice-noodle.jpg",
+      "bytes": 3618036
+    }
+  ]
+}
