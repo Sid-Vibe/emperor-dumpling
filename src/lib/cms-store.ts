@@ -4,6 +4,10 @@ import crypto from "node:crypto";
 import { INITIAL_SITE_CONTENT } from "./default-content";
 import type {
   CateringInquiry,
+  ContactInquiry,
+  CustomerRecord,
+  HiringApplication,
+  PrivateEventInquiry,
   RevisionSnapshot,
   SiteContent,
 } from "./types";
@@ -30,7 +34,12 @@ function getPaths() {
     draftPath: path.join(dataDir, "draft.json"),
     historyDir: path.join(dataDir, "history"),
     uploadsDir: path.join(dataDir, "uploads"),
+    resumesDir: path.join(dataDir, "resumes"),
     inquiriesPath: path.join(dataDir, "inquiries.json"),
+    privateEventsPath: path.join(dataDir, "private-events.json"),
+    hiringPath: path.join(dataDir, "hiring.json"),
+    contactPath: path.join(dataDir, "contact.json"),
+    customersPath: path.join(dataDir, "customers.json"),
   };
 }
 
@@ -39,6 +48,7 @@ async function ensureDirs() {
   await fs.mkdir(p.dataDir, { recursive: true });
   await fs.mkdir(p.historyDir, { recursive: true });
   await fs.mkdir(p.uploadsDir, { recursive: true });
+  await fs.mkdir(p.resumesDir, { recursive: true });
 }
 
 async function readJsonFile<T>(filePath: string): Promise<T | null> {
@@ -293,4 +303,124 @@ export async function saveCateringInquiry(
   const existing = await listCateringInquiries();
   const updated = [inquiry, ...existing].slice(0, 200);
   await writeJsonAtomic(p.inquiriesPath, updated);
+}
+
+export async function listPrivateEventInquiries(): Promise<
+  PrivateEventInquiry[]
+> {
+  await ensureSeeded();
+  const p = getPaths();
+  const items = await readJsonFile<PrivateEventInquiry[]>(p.privateEventsPath);
+  return Array.isArray(items) ? items : [];
+}
+
+export async function savePrivateEventInquiry(
+  inquiry: PrivateEventInquiry
+): Promise<void> {
+  await ensureSeeded();
+  const p = getPaths();
+  const existing = await listPrivateEventInquiries();
+  const updated = [inquiry, ...existing].slice(0, 200);
+  await writeJsonAtomic(p.privateEventsPath, updated);
+}
+
+export async function listHiringApplications(): Promise<HiringApplication[]> {
+  await ensureSeeded();
+  const p = getPaths();
+  const items = await readJsonFile<HiringApplication[]>(p.hiringPath);
+  return Array.isArray(items) ? items : [];
+}
+
+export async function saveHiringApplication(
+  application: HiringApplication
+): Promise<void> {
+  await ensureSeeded();
+  const p = getPaths();
+  const existing = await listHiringApplications();
+  const updated = [application, ...existing].slice(0, 300);
+  await writeJsonAtomic(p.hiringPath, updated);
+}
+
+export async function saveResumeFile(
+  originalName: string,
+  buffer: Buffer
+): Promise<{ filename: string; url: string }> {
+  await ensureSeeded();
+  const p = getPaths();
+  const ext = path.extname(originalName).toLowerCase() || ".pdf";
+  const allowed = new Set([".pdf", ".doc", ".docx", ".txt"]);
+  const safeExt = allowed.has(ext) ? ext : ".pdf";
+  const base =
+    path
+      .basename(originalName, path.extname(originalName))
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 40) || "resume";
+  const filename = `${Date.now()}-${base}${safeExt}`;
+  await fs.writeFile(path.join(p.resumesDir, filename), buffer);
+  return {
+    filename,
+    url: `/api/cms/resumes/${encodeURIComponent(filename)}`,
+  };
+}
+
+export async function readResumeFile(
+  filename: string
+): Promise<{ buffer: Buffer; contentType: string } | null> {
+  await ensureSeeded();
+  const p = getPaths();
+  const safeName = path.basename(filename);
+  const fullPath = path.join(p.resumesDir, safeName);
+  try {
+    const buffer = await fs.readFile(fullPath);
+    const ext = path.extname(safeName).toLowerCase();
+    const map: Record<string, string> = {
+      ".pdf": "application/pdf",
+      ".doc": "application/msword",
+      ".docx":
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ".txt": "text/plain; charset=utf-8",
+    };
+    return {
+      buffer,
+      contentType: map[ext] || "application/octet-stream",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function listContactInquiries(): Promise<ContactInquiry[]> {
+  await ensureSeeded();
+  const p = getPaths();
+  const items = await readJsonFile<ContactInquiry[]>(p.contactPath);
+  return Array.isArray(items) ? items : [];
+}
+
+export async function saveContactInquiry(
+  inquiry: ContactInquiry
+): Promise<void> {
+  await ensureSeeded();
+  const p = getPaths();
+  const existing = await listContactInquiries();
+  const updated = [inquiry, ...existing].slice(0, 300);
+  await writeJsonAtomic(p.contactPath, updated);
+}
+
+export async function readAllCustomers(): Promise<CustomerRecord[]> {
+  await ensureSeeded();
+  const p = getPaths();
+  const items = await readJsonFile<CustomerRecord[]>(p.customersPath);
+  return Array.isArray(items) ? items : [];
+}
+
+export async function writeAllCustomers(
+  records: CustomerRecord[]
+): Promise<void> {
+  await ensureSeeded();
+  const p = getPaths();
+  const tmpPath = `${p.customersPath}.${crypto.randomUUID()}.tmp`;
+  await fs.writeFile(tmpPath, JSON.stringify(records), "utf8");
+  await fs.rename(tmpPath, p.customersPath);
 }

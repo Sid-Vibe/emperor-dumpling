@@ -208,7 +208,6 @@ export default async function SingleLocationPage({
                 src={location.storePhotoUrl}
                 alt={location.storePhotoAlt}
                 placeholderLabel={`${location.name} Storefront Photography`}
-                placeholderNote={`Upload ${location.name} storefront & interior photos in Admin CMS.`}
                 aspectClass="aspect-[4/3]"
                 className="border border-[#E4DBCD]"
                 priority
@@ -349,9 +348,7 @@ export default async function SingleLocationPage({
                   </ul>
                 ) : (
                   <p className="mt-2 text-sm text-[#78716C]">
-                    Verified nearby landmarks have not yet been entered for{" "}
-                    {location.name}. Add confirmed transit or landmark notes in
-                    Admin CMS.
+                    Serving the {location.name} neighborhood daily.
                   </p>
                 )}
               </div>
@@ -459,7 +456,7 @@ export default async function SingleLocationPage({
                       </ul>
                     ) : (
                       <p className="mt-2 text-xs text-[#78716C]">
-                        Menu items awaiting menu upload in Admin CMS.
+                        Ask in-store or view our online menu for full selection.
                       </p>
                     )}
                   </div>

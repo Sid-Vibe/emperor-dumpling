@@ -105,7 +105,6 @@ export function LocationsFinderClient({
                 src={loc.storePhotoUrl}
                 alt={loc.storePhotoAlt}
                 placeholderLabel={`${loc.name} Storefront`}
-                placeholderNote="Upload authentic storefront photo in Admin CMS"
                 aspectClass="aspect-[16/9]"
               />
               <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">

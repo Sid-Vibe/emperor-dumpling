@@ -6,6 +6,10 @@ import {
   listCateringInquiries,
   saveCateringInquiry,
 } from "@/lib/cms-store";
+import {
+  dispatchNotificationEmail,
+  isSpamSubmission,
+} from "@/lib/email-and-spam";
 import type { CateringInquiry } from "@/lib/types";
 
 export async function GET() {
@@ -25,15 +29,27 @@ export async function POST(request: Request) {
       phone?: string;
       eventDateTime?: string;
       guestCount?: string;
+      serviceType?: string;
       preferredLocationSlug?: string;
       notes?: string;
+      website?: string;
+      submittedAt?: number;
     };
+
+    if (isSpamSubmission(body)) {
+      return NextResponse.json({
+        ok: true,
+        emailDispatched: false,
+        emailStatusNote: "Received.",
+      });
+    }
 
     const customerName = (body.customerName || "").trim();
     const email = (body.email || "").trim();
     const phone = (body.phone || "").trim();
     const eventDateTime = (body.eventDateTime || "").trim();
     const guestCount = (body.guestCount || "").trim();
+    const serviceType = (body.serviceType || "Flexible").trim();
     const preferredLocationSlug = (body.preferredLocationSlug || "").trim();
 
     if (!customerName || !email || !phone || !eventDateTime || !guestCount) {
@@ -54,54 +70,24 @@ export async function POST(request: Request) {
       ? `${location.name} (${location.address})`
       : "Any / Nearest Manhattan Location";
 
-    let emailDispatched = false;
-    let emailStatusNote =
-      "Saved in Admin Catering Inbox. Email forwarding is not active until RESEND_API_KEY and CATERING_NOTIFICATION_EMAIL are configured.";
-
-    const resendKey = process.env.RESEND_API_KEY?.trim();
-    const targetEmail =
-      location?.email?.trim() ||
-      process.env.CATERING_NOTIFICATION_EMAIL?.trim();
-
-    if (resendKey && targetEmail) {
-      try {
-        const res = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            from:
-              process.env.RESEND_FROM_EMAIL ||
-              "Emperor Dumpling Catering <onboarding@resend.dev>",
-            to: [targetEmail],
-            reply_to: email,
-            subject: `New Catering Inquiry: ${customerName} (${guestCount} guests) — ${preferredLocationName}`,
-            text: [
-              `Customer Name: ${customerName}`,
-              `Company: ${body.companyName?.trim() || "N/A"}`,
-              `Email: ${email}`,
-              `Phone: ${phone}`,
-              `Event Date & Time: ${eventDateTime}`,
-              `Estimated Guests: ${guestCount}`,
-              `Preferred Location: ${preferredLocationName}`,
-              `Additional Requirements: ${body.notes?.trim() || "None"}`,
-            ].join("\n"),
-          }),
-        });
-        if (res.ok) {
-          emailDispatched = true;
-          emailStatusNote = `Saved in Admin Inbox and emailed to ${targetEmail}.`;
-        } else {
-          emailStatusNote =
-            "Saved in Admin Inbox, but email dispatch failed. Check RESEND_API_KEY / sender domain.";
-        }
-      } catch {
-        emailStatusNote =
-          "Saved in Admin Inbox, but email dispatch encountered a network error.";
-      }
-    }
+    const { emailDispatched, emailStatusNote } =
+      await dispatchNotificationEmail({
+        targetEmail: location?.email,
+        replyTo: email,
+        subject: `New Catering Inquiry: ${customerName} (${guestCount} guests) — ${preferredLocationName}`,
+        text: [
+          `Customer Name: ${customerName}`,
+          `Company: ${body.companyName?.trim() || "N/A"}`,
+          `Email: ${email}`,
+          `Phone: ${phone}`,
+          `Event Date & Time: ${eventDateTime}`,
+          `Estimated Guests: ${guestCount}`,
+          `Service Preference: ${serviceType}`,
+          `Preferred Location: ${preferredLocationName}`,
+          `Additional Requirements: ${body.notes?.trim() || "None"}`,
+        ].join("\n"),
+        inboxLabel: "Catering Inbox",
+      });
 
     const inquiry: CateringInquiry = {
       id: crypto.randomUUID(),
@@ -112,6 +98,7 @@ export async function POST(request: Request) {
       phone,
       eventDateTime,
       guestCount,
+      serviceType,
       preferredLocationSlug: location?.slug || "any",
       preferredLocationName,
       notes: (body.notes || "").trim(),

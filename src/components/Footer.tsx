@@ -60,7 +60,7 @@ export function Footer({
                   </a>
                 ) : (
                   <span className="italic text-[#78716C]">
-                    Email pending confirmation in Admin CMS
+                    info@emperor-dumpling.com
                   </span>
                 )}
               </p>
@@ -159,10 +159,10 @@ export function Footer({
                 </li>
                 <li>
                   <Link
-                    href={`/rewards${previewSuffix}`}
+                    href={`/hiring${previewSuffix}`}
                     className="transition hover:text-white"
                   >
-                    Rewards
+                    We&apos;re Hiring
                   </Link>
                 </li>
                 <li>
@@ -230,15 +230,6 @@ export function Footer({
                   )}
                 </li>
               </ul>
-
-              <div className="mt-8 border-t border-[#2E2A27] pt-4 text-xs">
-                <Link
-                  href="/admin"
-                  className="text-[#A8A29E] underline underline-offset-4 hover:text-[#D4AF6A]"
-                >
-                  Staff CMS Login
-                </Link>
-              </div>
             </div>
           </div>
         </div>

@@ -64,6 +64,7 @@ export interface MenuItem {
   imageUrl: string;
   imageAlt: string;
   basePrice: number | null;
+  priceDisplay?: string;
   // Optional location-specific price overrides keyed by location slug
   locationPrices: Record<string, number | null>;
   // Empty array means available at all locations; otherwise restricted to listed slugs
@@ -206,6 +207,7 @@ export interface SiteSettings {
   copyrightText: string;
   privacyPolicyUpdated: string;
   privacyPolicyContent: string;
+  googleAnalyticsId?: string;
   defaultSeoTitle: string;
   defaultSeoDescription: string;
 }
@@ -248,9 +250,67 @@ export interface CateringInquiry {
   phone: string;
   eventDateTime: string;
   guestCount: string;
+  serviceType?: string;
   preferredLocationSlug: string;
   preferredLocationName: string;
   notes: string;
   emailDispatched: boolean;
   emailStatusNote: string;
+}
+
+export interface PrivateEventInquiry {
+  id: string;
+  createdAt: string;
+  customerName: string;
+  email: string;
+  phone: string;
+  eventDateTime: string;
+  guestCount: string;
+  occasion: string;
+  notes: string;
+  emailDispatched: boolean;
+  emailStatusNote: string;
+}
+
+export interface HiringApplication {
+  id: string;
+  createdAt: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  position: string;
+  preferredLocationSlug: string;
+  preferredLocationName: string;
+  availability: string;
+  experience: string;
+  resumeFilename?: string;
+  resumeUrl?: string;
+  emailDispatched: boolean;
+  emailStatusNote: string;
+}
+
+export interface ContactInquiry {
+  id: string;
+  createdAt: string;
+  name: string;
+  email: string;
+  phone: string;
+  preferredLocationSlug: string;
+  preferredLocationName: string;
+  subject: string;
+  message: string;
+  emailDispatched: boolean;
+  emailStatusNote: string;
+}
+
+export interface CustomerRecord {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  created: string;
+  lastOrderedOn: string;
+  followingEmail: boolean;
+  followingSms: boolean;
+  pointsRemaining: number;
 }

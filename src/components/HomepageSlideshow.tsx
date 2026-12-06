@@ -61,11 +61,11 @@ const SLIDES = [
   },
   {
     src: "/assets/food/main-menu/general-tso-s-chicken.jpg",
-    category: "Chinese Entrées",
+    category: "Rice Bowls & Entrées",
     title: "General Tso’s Chicken & Rice Bowls",
     caption:
       "Crispy favorites and over-rice bowls built for fast Manhattan lunches and dinners.",
-    href: "/menu?category=chinese-entrees",
+    href: "/menu?category=rice-bowls",
     ctaLabel: "View Entrées",
   },
   {

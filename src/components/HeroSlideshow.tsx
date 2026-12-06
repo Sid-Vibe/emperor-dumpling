@@ -2,14 +2,24 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { OrderTriggerButton } from "./HeroOrderButton";
 
 const HERO_SLIDES = [
   {
+    src: "/assets/story/handmade-dumplings-craft.jpg",
+    alt: "Chef hand-folding housemade dumplings at Emperor Dumpling",
+    label: "Handcrafted Daily · Housemade Dumplings",
+  },
+  {
     src: "/assets/spothopper/food_groups/dumpling-trio2.jpg",
     alt: "Emperor Dumpling Housemade Dumplings Trio",
-    label: "Housemade Dumplings Trio",
+    label: "Steamed, Pan-Fried & Soup Dumplings",
+  },
+  {
+    src: "/assets/interiors/dine-in-hall-1.jpg",
+    alt: "Emperor Dumpling warm wood-paneled Manhattan dining room",
+    label: "Welcoming Manhattan Dine-In & 2nd Floor Space",
   },
   {
     src: "/assets/spothopper/food_groups/catering-spread-11.jpg",
@@ -27,6 +37,11 @@ const HERO_SLIDES = [
     label: "Taiwanese Beef & Wonton Noodle Soups",
   },
   {
+    src: "/assets/interiors/dine-in-hall-2.jpg",
+    alt: "Bright Manhattan dining tables and pendant lighting at Emperor Dumpling",
+    label: "Modern Casual Dining Across Five Neighborhoods",
+  },
+  {
     src: "/assets/spothopper/food_groups/rice-and-noodle-platter-spread1.jpg",
     alt: "Emperor Dumpling House Fried Rice and Pan-Fried Noodles",
     label: "House Fried Rice & Pan-Fried Noodles",
@@ -34,17 +49,17 @@ const HERO_SLIDES = [
   {
     src: "/assets/spothopper/food_groups/catering-spread-12.jpg",
     alt: "Emperor Dumpling Hot Entrée Catering Spread",
-    label: "Fresh Entrée Trays for Groups",
+    label: "Fresh Entrée Spreads for Groups & Offices",
   },
   {
-    src: "/assets/spothopper/drinks/specialty-drinks1.jpg",
+    src: "/assets/spothopper/drinks/specialty-drinks2.jpg",
     alt: "Emperor Dumpling Signature Bubble Teas and Fruit Teas",
-    label: "Signature Bubble & Fruit Teas",
+    label: "Brown Sugar Boba & Fruit Refresh Teas",
   },
   {
-    src: "/assets/spothopper/interior/interior-exterior1.jpg",
-    alt: "Emperor Dumpling Manhattan Dining Room",
-    label: "Manhattan Dining Room",
+    src: "/assets/interiors/dine-in-hall-3.jpg",
+    alt: "Spacious Emperor Dumpling seating area in Manhattan",
+    label: "Relaxed Group & Neighborhood Dining",
   },
 ];
 
@@ -86,7 +101,7 @@ export function HeroSlideshow({
     if (paused) return;
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % slides.length);
-    }, 4500);
+    }, 4800);
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
 
@@ -96,33 +111,40 @@ export function HeroSlideshow({
 
   return (
     <section
-      aria-label="Featured Food and Catering Slideshow"
+      aria-label="Featured Food, Interiors and Catering Slideshow"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative flex min-h-[78vh] items-end overflow-hidden bg-[#171311] text-white sm:min-h-[84vh]"
+      className="relative flex min-h-[80vh] items-end overflow-hidden bg-[#171311] text-white sm:min-h-[86vh]"
     >
-      {/* Crossfading Full-Bleed Slides */}
-      {slides.map((slide, i) => (
-        <img
-          key={slide.src}
-          src={slide.src}
-          alt={slide.alt}
-          loading={i === 0 ? "eager" : "lazy"}
-          decoding={i === 0 ? "sync" : "async"}
-          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
-            i === index ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
-        />
-      ))}
+      {/* Video-style Crossfading + Alternating Ken Burns Zoom Slides */}
+      {slides.map((slide, i) => {
+        const isActive = i === index;
+        const zoomAnim =
+          i % 2 === 0 ? "animate-kenburns-in" : "animate-kenburns-out";
+        return (
+          <img
+            key={`${slide.src}-${isActive ? index : "idle"}`}
+            src={slide.src}
+            alt={slide.alt}
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding={i === 0 ? "sync" : "async"}
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
+              isActive
+                ? `opacity-100 ${zoomAnim}`
+                : "pointer-events-none opacity-0"
+            }`}
+          />
+        );
+      })}
 
       {/* Layered Readability Scrim */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#14100E]/92 via-[#14100E]/45 to-[#14100E]/50"
+        className="absolute inset-0 bg-gradient-to-t from-[#14100E]/92 via-[#14100E]/42 to-[#14100E]/45"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#14100E]/80 via-[#14100E]/35 to-transparent"
+        className="absolute inset-0 bg-gradient-to-r from-[#14100E]/82 via-[#14100E]/35 to-transparent"
       />
 
       <div className="editorial-container relative z-10 flex w-full flex-col justify-between gap-8 pb-10 pt-36 sm:pb-14 lg:flex-row lg:items-end">
@@ -154,10 +176,22 @@ export function HeroSlideshow({
 
         {/* Hero Slideshow Controls (Bottom-Right) */}
         <div className="flex flex-col items-start gap-2.5 lg:items-end">
-          <p className="rounded-md bg-[#14100E]/70 px-3 py-1 text-xs font-medium tracking-wide text-[#F5E6C8] backdrop-blur-xs">
+          <p className="rounded-md bg-[#14100E]/75 px-3 py-1 text-xs font-medium tracking-wide text-[#F5E6C8] backdrop-blur-xs">
             {slides[index].label}
           </p>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
+              className="focus-ring flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
+            >
+              {paused ? (
+                <Play className="h-3.5 w-3.5" />
+              ) : (
+                <Pause className="h-3.5 w-3.5" />
+              )}
+            </button>
             <button
               type="button"
               onClick={prevSlide}

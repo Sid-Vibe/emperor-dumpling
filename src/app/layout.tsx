@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Script from "next/script";
+import { getPublishedContent } from "@/lib/cms-store";
 import "./globals.css";
 
 const siteUrl =
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Emperor Dumpling",
   },
   description:
-    "Discover Housemade Dumplings, soup noodles, rice bowls, and customizable lunch boxes across five Manhattan NYC locations.",
+    "Discover Housemade Dumplings, soup noodles, rice bowls, and customizable lunch boxes across five Manhattan NYC locations: Times Square, Herald Square, Chelsea, Midtown East, and Upper East Side.",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -23,11 +25,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let gaId = process.env.NEXT_PUBLIC_GA_ID?.trim() || "";
+  if (!gaId) {
+    try {
+      const content = await getPublishedContent();
+      gaId = content.settings.googleAnalyticsId?.trim() || "";
+    } catch {
+      gaId = "";
+    }
+  }
+  const validGaId = /^G-[A-Z0-9]+$/i.test(gaId) ? gaId : "";
+
   return (
     <html lang="en">
       <head>
@@ -44,6 +57,17 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] selection:bg-[#8B1E1E] selection:text-white">
         {children}
+        {validGaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${validGaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${validGaId}');`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

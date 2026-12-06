@@ -16,7 +16,7 @@ export function MediaFrame({
   src,
   alt,
   placeholderLabel,
-  placeholderNote = "Upload authentic photography in Admin CMS",
+  placeholderNote = "Photography preview",
   aspectClass = "aspect-[4/3]",
   className = "",
   priority = false,

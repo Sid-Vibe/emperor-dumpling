@@ -4,6 +4,7 @@ import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
 import { getFullAddress } from "@/lib/utils";
 import { PublicShell } from "@/components/PublicShell";
+import { ContactInquiryForm } from "@/components/ContactInquiryForm";
 
 export const dynamic = "force-dynamic";
 
@@ -42,52 +43,64 @@ export default async function ContactPage({
 
       <section className="py-16">
         <div className="editorial-container space-y-12">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="border border-[#E4DBCD] bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B1E1E]">
-                General Inquiries
-              </p>
-              <h2 className="mt-2 font-serif-display text-2xl font-semibold text-[#1C1917]">
-                Brand & Media Contact
-              </h2>
-              <p className="mt-3 text-sm text-[#44403C]">
-                Email:{" "}
-                {content.settings.generalEmail.trim() ? (
-                  <a
-                    href={`mailto:${content.settings.generalEmail}`}
-                    className="font-semibold text-[#8B1E1E] underline"
-                  >
-                    {content.settings.generalEmail}
-                  </a>
-                ) : (
-                  <span className="italic text-[#78716C]">
-                    Pending confirmation (update in Admin CMS)
-                  </span>
-                )}
-              </p>
-              <p className="mt-2 text-xs text-[#78716C]">
-                Official Domains: {content.settings.primaryDomain} ·{" "}
-                {content.settings.secondaryDomain}
-              </p>
+          <div className="grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <ContactInquiryForm locations={content.locations} />
             </div>
 
-            <div className="border border-[#E4DBCD] bg-[#F2EBE0]/60 p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B1E1E]">
-                Corporate & Private Events
-              </p>
-              <h2 className="mt-2 font-serif-display text-2xl font-semibold text-[#1C1917]">
-                Catering Desk
-              </h2>
-              <p className="mt-2 text-sm text-[#44403C]">
-                Planning an office lunch or Manhattan celebration? Use our
-                dedicated catering inquiry form.
-              </p>
-              <Link
-                href={`/catering${previewSuffix}#inquiry-form`}
-                className="mt-4 inline-flex items-center bg-[#8B1E1E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#6C1414]"
-              >
-                Open Catering Inquiry Form
-              </Link>
+            <div className="space-y-6 lg:col-span-5">
+              <div className="rounded-2xl border border-[#E4DBCD] bg-white p-6 sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B1E1E]">
+                  Direct Brand &amp; Press Desk
+                </p>
+                <h2 className="mt-2 font-serif-display text-2xl font-semibold text-[#1C1917]">
+                  Emperor Dumpling NYC
+                </h2>
+                <p className="mt-3 text-sm text-[#44403C]">
+                  Email:{" "}
+                  <a
+                    href={`mailto:${
+                      content.settings.generalEmail ||
+                      "info@emperor-dumpling.com"
+                    }`}
+                    className="font-semibold text-[#8B1E1E] underline"
+                  >
+                    {content.settings.generalEmail ||
+                      "info@emperor-dumpling.com"}
+                  </a>
+                </p>
+                <p className="mt-2 text-xs text-[#78716C]">
+                  Official Domains: {content.settings.primaryDomain} ·{" "}
+                  {content.settings.secondaryDomain}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#E4DBCD] bg-[#F2EBE0]/60 p-6 sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B1E1E]">
+                  Corporate &amp; Private Events
+                </p>
+                <h2 className="mt-2 font-serif-display text-2xl font-semibold text-[#1C1917]">
+                  Catering &amp; 8th Ave Private Parties
+                </h2>
+                <p className="mt-2 text-sm text-[#44403C]">
+                  Planning an office tray order or a 2nd-floor private party at
+                  Times Square (688 8th Ave)?
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Link
+                    href={`/catering${previewSuffix}#inquiry-form`}
+                    className="inline-flex items-center rounded-lg bg-[#8B1E1E] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#6C1414]"
+                  >
+                    Catering Form
+                  </Link>
+                  <Link
+                    href={`/hiring${previewSuffix}`}
+                    className="inline-flex items-center rounded-lg border border-[#1C1917] bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1C1917] hover:bg-[#1C1917] hover:text-white"
+                  >
+                    We&apos;re Hiring
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
 

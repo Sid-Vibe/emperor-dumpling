@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Menu & Location Pricing | Housemade Dumplings NYC",
   description:
-    "Explore Housemade Dumplings, soup noodles, rice bowls, Chinese entrées, and customizable lunch boxes across five Manhattan locations.",
+    "Explore Housemade Dumplings, soup noodles, rice bowls, entrées, cold drinks, and lunch specials across five Manhattan locations.",
   alternates: { canonical: "/menu" },
 };
 

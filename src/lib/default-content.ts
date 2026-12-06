@@ -8,7 +8,8 @@ function photoItem(
   sortOrder: number,
   basePrice: number | null = null,
   tags: string[] = [],
-  description = ""
+  description = "",
+  priceDisplay = ""
 ): MenuItem {
   return {
     id,
@@ -18,6 +19,7 @@ function photoItem(
     imageUrl,
     imageAlt: `${name} — Emperor Dumpling`,
     basePrice,
+    ...(priceDisplay ? { priceDisplay } : {}),
     locationPrices: {},
     availableAtLocations: [],
     tags,
@@ -27,8 +29,8 @@ function photoItem(
 }
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  version: 7,
-  updatedAt: "2026-12-02T00:00:00.000Z",
+  version: 8,
+  updatedAt: "2026-12-04T00:00:00.000Z",
   settings: {
     brandName: "Emperor Dumpling",
     tagline: "Housemade Dumplings. Authentic Chinese Flavors.",
@@ -81,14 +83,14 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
           "Five accessible storefronts offering dine-in, quick takeout, online ordering, delivery, and group catering.",
       },
     ],
-    housemadeImageUrl: "/assets/spothopper/food_groups/dumpling-trio2.jpg",
+    housemadeImageUrl: "/assets/story/handmade-dumplings-craft.jpg",
     housemadeImageAlt:
-      "Emperor Dumpling pan-fried, boiled, and soup dumplings trio",
-    lunchHeading: "Lunch Specials & Customizable Lunch Boxes",
+      "Emperor Dumpling chef folding fresh housemade dumplings by hand",
+    lunchHeading: "Lunch Specials & Build Your Own Lunch Box",
     lunchSubheading:
-      "Build your midday meal with Classic, Deluxe, and Ultimate Lunch Box options—priced specifically for each Manhattan location.",
-    lunchImageUrl: "/assets/food/lunch-special/general-tso-s-chicken.jpg",
-    lunchImageAlt: "Emperor Dumpling General Tso's Chicken lunch special plate",
+      "Served daily from 11:00 AM to 3:30 PM across all five Manhattan locations: customize a Classic, Deluxe, or Ultimate BYO Lunch Box, or enjoy our $13.99 Large Portion Lunch Special.",
+    lunchImageUrl: "/assets/lunch/build-your-own-poster.jpg",
+    lunchImageAlt: "Emperor Dumpling Build Your Own Lunch Box tiers and pricing",
     locationsHeading: "Find Your Nearest Emperor Dumpling",
     locationsSubheading:
       "Five Manhattan locations with direct ordering links, location-specific menus, and neighborhood convenience.",
@@ -102,23 +104,27 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
   story: {
     heroTitle: "Crafted Around Housemade Dumplings",
     heroSubtitle:
-      "An independent Chinese fast-casual dining brand serving five neighborhoods across Manhattan, New York City.",
-    heroImageUrl: "/assets/food/dim-sum/crystal-shrimp-dumpling.jpg",
+      "From hand-pleated dumplings in Midtown West to five welcoming neighborhoods across Manhattan, discover the kitchen craft behind every plate.",
+    heroImageUrl: "/assets/story/handmade-dumplings-craft.jpg",
     introParagraph:
-      "Emperor Dumpling was built on a straightforward promise: serve Housemade Dumplings and authentic Chinese comfort food in a modern, approachable Manhattan setting. From Times Square to the Upper East Side, each location connects directly with our guests for dine-in, takeout, delivery, and catering.",
+      "Emperor Dumpling began with one obsession: folding genuine, thin-skinned dumplings by hand every day and serving them alongside comforting Chinese noodles and rice bowls in bright, modern Manhattan dining rooms.",
     sections: [
       {
-        title: "Our Competitive Advantage: Made In-House",
-        body: "Making dumplings in-house is the centerpiece of our kitchen identity. Guests choose Emperor Dumpling because they value freshness, care, and reliable quality during a busy New York workday or evening meal.",
+        title: "Every Pleat Made In-House",
+        body: "Unlike fast-casual kitchens that rely on factory-frozen shortcuts, our kitchen prepares our signature dumpling fillings—pork & chives, pork & bok choy, shrimp & mushroom, spiced beef, chicken, and fresh vegetables—in-house daily, steamed to order, seared crisp in cast pans, or simmered in rich broth.",
       },
       {
-        title: "Direct Neighborhood Connection",
-        body: "Each of our five Manhattan locations operates with its own storefront team, location-specific menu pricing, and direct online ordering channel—giving guests a clear, transparent path from our kitchen to their table.",
+        title: "Crispy Golden Bottoms, Delicate Twists",
+        body: "Our pan-fried dumplings are seared to a lacy golden-brown crisp on the bottom while keeping a tender, juicy fold on top—paired with house chili oil and aged vinegar for the classic New York City dumpling bite.",
+      },
+      {
+        title: "Five Neighborhoods Across Manhattan",
+        body: "From late nights on 8th Avenue in Times Square (plus our 2nd-floor private event dining room) to quick office lunches near Herald Square, Chelsea, Midtown East, and Upper East Side, every Emperor Dumpling location shares one commitment to warmth, speed, and flavor.",
       },
     ],
     seoTitle: "Our Story | Housemade Dumplings in Manhattan | Emperor Dumpling",
     seoDescription:
-      "Learn about Emperor Dumpling's commitment to Housemade Dumplings and authentic Chinese fast-casual dining across five Manhattan locations.",
+      "Discover how Emperor Dumpling hand-folds fresh housemade dumplings daily and serves authentic Chinese comfort food across five Manhattan dining rooms.",
   },
   rewards: {
     enabled: true,
@@ -159,7 +165,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     externalCateringUrl: "",
     externalCateringLabel: "Order Catering Online",
     corporateNote:
-      "Submit your event details below for tailored coordination with your nearest Manhattan storefront, or link your direct catering ordering portal in the Admin CMS.",
+      "Submit your catering request below for tailored tray coordination with your nearest Manhattan storefront.",
     eventTypes: [
       {
         title: "Corporate Lunches",
@@ -188,7 +194,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       },
     ],
     packageNote:
-      "Catering package menus and per-tray pricing can be added directly in the Admin CMS. Use the inquiry form below to coordinate any Manhattan office or group event.",
+      "Tray catering is available from all five Manhattan locations. Private room bookings are hosted exclusively at 688 8th Avenue.",
     seoTitle:
       "Chinese Catering Manhattan NYC | Corporate Lunches & Events | Emperor Dumpling",
     seoDescription:
@@ -247,7 +253,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       name: "Housemade Dumplings",
       slug: "housemade-dumplings",
       description:
-        "Our signature offering—prepared in-house, served steamed or pan-fried.",
+        "Prepared in-house in 6pcs or 8pcs orders. Pick one style: Steamed · Pan-Fried (+$1.00) · With Soup (+$3.00).",
       imageUrl: "/assets/spothopper/food_groups/dumpling-trio2.jpg",
       imageAlt: "Housemade Dumplings at Emperor Dumpling",
       visible: true,
@@ -258,7 +264,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       name: "Soup Noodles",
       slug: "soup-noodles",
       description:
-        "Comforting noodle and rice noodle soups crafted for crisp Manhattan afternoons.",
+        "Comforting wheat noodle, rice noodle, and Japanese-style ramen soups crafted daily.",
       imageUrl: "/assets/spothopper/food_groups/noodle-soups1.jpg",
       imageAlt: "Soup Noodles at Emperor Dumpling",
       visible: true,
@@ -266,114 +272,104 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     },
     {
       id: "cat-rice-bowls",
-      name: "Rice Bowls",
+      name: "Rice Bowls & Entrées",
       slug: "rice-bowls",
       description:
-        "Balanced, flavorful over-rice bowls designed for quick takeout or dine-in.",
-      imageUrl: "/assets/food/main-menu/roast-duck-over-rice.jpg",
-      imageAlt: "Rice Bowls at Emperor Dumpling",
+        "Signature over-rice entrées in Medium & Large portions. Change to Fried Rice (+$3.00) or Lo Mein (+$3.50); all served with 2 sauces.",
+      imageUrl: "/assets/food/main-menu/general-tso-s-chicken.jpg",
+      imageAlt: "Rice Bowls and Entrées at Emperor Dumpling",
       visible: true,
       sortOrder: 3,
     },
     {
-      id: "cat-entrees",
-      name: "Chinese Entrées",
-      slug: "chinese-entrees",
-      description:
-        "Authentic Chinese classics prepared to pair with rice, noodles, or lunch boxes.",
-      imageUrl: "/assets/food/main-menu/general-tso-s-chicken.jpg",
-      imageAlt: "Chinese Entrees at Emperor Dumpling",
-      visible: true,
-      sortOrder: 4,
-    },
-    {
       id: "cat-lunch-box",
-      name: "Build Your Own Lunch Box",
+      name: "Lunch Specials & BYO Box",
       slug: "build-your-own-lunch-box",
       description:
-        "Customizable Classic, Deluxe, and Ultimate Lunch Box combinations with optional add-ons.",
-      imageUrl: "/assets/food/lunch-special/mongolian-beef-over-rice.jpg",
+        "Served daily 11:00 AM – 3:30 PM: Build Your Own Lunch Box (Classic, Deluxe, Ultimate) & $13.99 Large Portion Lunch Special.",
+      imageUrl: "/assets/lunch/byo-deluxe.jpg",
       imageAlt: "Build Your Own Lunch Box at Emperor Dumpling",
       visible: true,
-      sortOrder: 5,
+      sortOrder: 4,
     },
     {
       id: "cat-appetizers",
       name: "Appetizers & Dim Sum",
       slug: "appetizers",
       description:
-        "Steamed buns, dim sum classics, scallion pancakes, and crisp small plates.",
+        "Steamed buns, dim sum classics, scallion pancakes, edamame, avocado salad, and crisp spring rolls.",
       imageUrl: "/assets/spothopper/food_groups/dim-sum-steamer-baskets1.jpg",
       imageAlt: "Appetizers and Dim Sum at Emperor Dumpling",
       visible: true,
-      sortOrder: 6,
+      sortOrder: 5,
     },
     {
       id: "cat-beverages",
-      name: "Beverages",
+      name: "Cold Drinks & Tea Bar",
       slug: "beverages",
       description:
-        "Signature bubble teas, fruit teas, and refreshing canned or bottled drinks.",
+        "Regular beverage menu: Smoothies (22oz), Fruit Teas, Lemonades, Pure Leaf Iced Teas, and Bubble Tea Lattes in 16oz & 22oz.",
       imageUrl: "/assets/spothopper/drinks/specialty-drinks1.jpg",
-      imageAlt: "Emperor Dumpling Specialty Drinks",
+      imageAlt: "Emperor Dumpling Specialty Cold Drinks and Boba Teas",
       visible: true,
-      sortOrder: 7,
+      sortOrder: 6,
     },
     {
       id: "cat-pan-fried-noodles",
       name: "Pan-Fried Noodles",
       slug: "pan-fried-noodles",
       description:
-        "Savory pan-fried Lo Mein and Rice Noodles with classic meats, seafood, or vegetables.",
+        "Wok-seared Lo Mein and Rice Noodles with classic meats, seafood, Sin Chew curry, or vegetables.",
       imageUrl: "/assets/food/lo-mein-noodle/house-pan-fried-lo-mein.jpg",
       imageAlt: "House Pan Fried Lo Mein at Emperor Dumpling",
       visible: true,
-      sortOrder: 8,
+      sortOrder: 7,
     },
     {
       id: "cat-fried-rice",
       name: "Fried Rice",
       slug: "fried-rice",
       description:
-        "Wok-tossed fried rice plates crafted to order across seven variations.",
+        "Wok-tossed fried rice plates crafted to order across seven house and protein varieties.",
       imageUrl: "/assets/food/fried-rice/house-fried-rice.jpg",
       imageAlt: "House Fried Rice at Emperor Dumpling",
       visible: true,
-      sortOrder: 9,
+      sortOrder: 8,
     },
     {
       id: "cat-soups",
       name: "Soups",
       slug: "soups",
       description:
-        "Traditional Egg Drop, Hot & Sour, and Miso soups served warm.",
+        "Traditional Egg Drop, Hot & Sour, and Miso soups served piping hot.",
       imageUrl: "/assets/food/soups/hot-sour-soup.jpg",
       imageAlt: "Hot and Sour Soup at Emperor Dumpling",
       visible: true,
-      sortOrder: 10,
+      sortOrder: 9,
     },
     {
       id: "cat-desserts",
       name: "Desserts",
       slug: "desserts",
       description:
-        "Traditional sesame balls, pumpkin cake, coconut ripieno, and sweet finishes.",
+        "Sesame balls, pumpkin cake, coconut ripieno, mochi, cheesecake, tiramisu, and apple pie.",
       imageUrl: "/assets/food/dessert/sesame-ball.jpg",
       imageAlt: "Sesame Ball dessert at Emperor Dumpling",
       visible: true,
-      sortOrder: 11,
+      sortOrder: 10,
     },
   ],
   menuItems: [
-    // Build Your Own Lunch Box (supplied initial pricing)
+    // Build Your Own Lunch Box & Lunch Special (daily 11am - 3:30pm)
     {
       id: "item-classic-lunch-box",
       categoryId: "cat-lunch-box",
-      name: "Classic Lunch Box",
-      description: "Customizable classic lunch box tier (location-specific pricing).",
-      imageUrl: "/assets/food/lunch-special/chicken-broccoli-over-rice.jpg",
-      imageAlt: "Classic Lunch Box",
-      basePrice: 11.99,
+      name: "Classic Lunch Box (BYO)",
+      description:
+        "1 Entrée + Base (White Rice, Fried Rice, Lo-Mein, or French Fries). Served daily 11:00 AM – 3:30 PM.",
+      imageUrl: "/assets/lunch/byo-classic.jpg",
+      imageAlt: "Classic Build Your Own Lunch Box",
+      basePrice: 12.5,
       locationPrices: {
         "times-square": 12.5,
         "herald-square": 10.99,
@@ -382,18 +378,19 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         "upper-east-side": 11.99,
       },
       availableAtLocations: [],
-      tags: ["Customizable", "Lunch Box"],
+      tags: ["11:00 AM – 3:30 PM", "BYO Lunch Box"],
       visible: true,
       sortOrder: 1,
     },
     {
       id: "item-deluxe-lunch-box",
       categoryId: "cat-lunch-box",
-      name: "Deluxe Lunch Box",
-      description: "Customizable deluxe lunch box tier (location-specific pricing).",
-      imageUrl: "/assets/food/lunch-special/mongolian-beef-over-rice.jpg",
-      imageAlt: "Deluxe Lunch Box",
-      basePrice: 13.99,
+      name: "Deluxe Lunch Box (BYO)",
+      description:
+        "2 Entrées + Base (White Rice, Fried Rice, Lo-Mein, or French Fries). Served daily 11:00 AM – 3:30 PM.",
+      imageUrl: "/assets/lunch/byo-deluxe.jpg",
+      imageAlt: "Deluxe Build Your Own Lunch Box",
+      basePrice: 14.5,
       locationPrices: {
         "times-square": 14.5,
         "herald-square": 11.99,
@@ -402,38 +399,39 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         "upper-east-side": 13.99,
       },
       availableAtLocations: [],
-      tags: ["Customizable", "Lunch Box"],
+      tags: ["11:00 AM – 3:30 PM", "BYO Lunch Box"],
       visible: true,
       sortOrder: 2,
     },
     {
       id: "item-ultimate-lunch-box",
       categoryId: "cat-lunch-box",
-      name: "Ultimate Lunch Box",
-      description: "Customizable ultimate lunch box tier (location-specific pricing).",
-      imageUrl: "/assets/food/lunch-special/pork-ribs-over-rice.jpg",
-      imageAlt: "Ultimate Lunch Box",
-      basePrice: 15.99,
+      name: "Ultimate Lunch Box (BYO)",
+      description:
+        "3 Entrées + Base (White Rice, Fried Rice, Lo-Mein, or French Fries). Served daily 11:00 AM – 3:30 PM.",
+      imageUrl: "/assets/lunch/byo-ultimate.jpg",
+      imageAlt: "Ultimate Build Your Own Lunch Box",
+      basePrice: 15.5,
       locationPrices: {
-        "times-square": 16.5,
+        "times-square": 15.5,
         "herald-square": 13.99,
         chelsea: 15.99,
         "midtown-east": 15.99,
         "upper-east-side": 15.99,
       },
       availableAtLocations: [],
-      tags: ["Customizable", "Lunch Box"],
+      tags: ["11:00 AM – 3:30 PM", "BYO Lunch Box"],
       visible: true,
       sortOrder: 3,
     },
     {
       id: "item-lunch-special",
       categoryId: "cat-lunch-box",
-      name: "Lunch Special",
+      name: "Large Portion Lunch Special",
       description:
-        "Includes a complimentary canned beverage or miso soup (subject to confirmation).",
+        "Choice of 10 classic entrées over rice with a FREE Can of Soda or Spring Water (or Miso / Hot & Sour Soup +$2.50). Everyday 11:00 AM – 3:30 PM.",
       imageUrl: "/assets/food/lunch-special/general-tso-s-chicken.jpg",
-      imageAlt: "Emperor Dumpling Lunch Special",
+      imageAlt: "Emperor Dumpling Large Portion Lunch Special",
       basePrice: 13.99,
       locationPrices: {
         "times-square": 13.99,
@@ -443,84 +441,91 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         "upper-east-side": 13.99,
       },
       availableAtLocations: [],
-      tags: ["Lunch Special"],
+      tags: ["$13.99 Special", "Free Drink"],
       visible: true,
       sortOrder: 4,
     },
 
-    // Housemade Dumplings (7)
+    // Housemade Dumplings (7 — TV Menu #5: Steam, Pan Fried +$1, W. Soup +$3)
     photoItem(
       "item-house-dumpling",
       "cat-dumplings",
-      "House Shrimp Pork Mushrooms Dumpling",
+      "House Shrimp Pork Mushrooms Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/house-shrimp-pork-mushrooms-dumpling.jpg",
       1,
       10.95,
-      ["Housemade", "Steamed or Pan-Fried"],
-      "Our signature house dumpling featuring shrimp, pork, mushrooms, corn, and fresh vegetables."
+      ["Housemade", "Steamed / Pan-Fried +$1 / Soup +$3"],
+      "Our signature house dumpling featuring shrimp, pork, mushrooms, corn, and fresh vegetables.",
+      "6pcs $10.95 · 8pcs $12.95"
     ),
     photoItem(
       "item-pork-chives-dumpling",
       "cat-dumplings",
-      "Pork and Chives Dumpling",
+      "Pork and Chives Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/pork-and-chives.jpg",
       2,
       10.95,
-      ["Housemade", "Steamed or Pan-Fried"],
-      "Juicy pork and fresh chives wrapped in a delicate dumpling skin."
+      ["Housemade", "Steamed / Pan-Fried +$1 / Soup +$3"],
+      "Juicy pork and fresh chives wrapped in a delicate handcrafted dumpling skin.",
+      "6pcs $10.95 · 8pcs $11.95"
     ),
     photoItem(
       "item-pork-bok-choy-dumpling",
       "cat-dumplings",
-      "Pork and Bok Choy Dumpling",
+      "Pork and Bok Choy Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/pork-and-bok-choy.jpg",
       3,
       10.95,
-      ["Housemade", "Steamed or Pan-Fried"],
-      "Savory pork and tender bok choy wrapped in our signature dumpling wrapper."
+      ["Housemade", "Steamed / Pan-Fried +$1 / Soup +$3"],
+      "Savory pork and tender bok choy wrapped in our signature dumpling wrapper.",
+      "6pcs $10.95 · 8pcs $11.95"
     ),
     photoItem(
       "item-chicken-dumpling",
       "cat-dumplings",
-      "Chicken Dumpling",
+      "Chicken Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/chicken-dumpling.jpg",
       4,
       10.95,
-      ["Housemade", "Steamed or Pan-Fried"],
-      "Flavorful chicken, mushrooms, and fresh vegetables wrapped in a handcrafted dumpling."
+      ["Housemade", "Steamed / Pan-Fried +$1 / Soup +$3"],
+      "Flavorful chicken, mushrooms, and fresh vegetables wrapped in a handcrafted dumpling.",
+      "6pcs $10.95 · 8pcs $11.95"
     ),
     photoItem(
       "item-shrimp-dumpling",
       "cat-dumplings",
-      "Shrimp Dumpling",
+      "Shrimp Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/shrimp-dumpling.jpg",
       5,
       11.95,
-      ["Housemade", "Steamed or Pan-Fried"],
-      "Delicate handcrafted dumplings filled with juicy, seasoned shrimp."
+      ["Housemade", "Steamed / Pan-Fried +$1 / Soup +$3"],
+      "Delicate handcrafted dumplings filled with juicy, seasoned shrimp.",
+      "6pcs $11.95 · 8pcs $12.95"
     ),
     photoItem(
       "item-spiced-beef-dumpling",
       "cat-dumplings",
-      "Spicy Beef Dumpling",
+      "Spiced Beef Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/spices-beef-dumpling.jpg",
       6,
       10.95,
-      ["Housemade", "Spicy"],
-      "Seasoned beef blended with vegetables and spices, wrapped in a delicate dumpling skin."
+      ["Housemade", "Spicy", "Pan-Fried +$1"],
+      "Seasoned beef blended with vegetables and warm spices wrapped in a delicate dumpling skin.",
+      "6pcs $10.95 · 8pcs $11.95"
     ),
     photoItem(
       "item-veg-dumpling",
       "cat-dumplings",
-      "Vegetarian Dumpling",
+      "Vegetarian Dumpling (6pcs / 8pcs)",
       "/assets/food/dumpling/vegetarian-dumpling.jpg",
       7,
       10.95,
       ["Housemade", "Vegetarian"],
-      "A wholesome mix of glass noodles, cabbage, mushrooms, and fresh vegetables."
+      "A wholesome mix of glass noodles, cabbage, mushrooms, and fresh vegetables.",
+      "6pcs $10.95 · 8pcs $12.95"
     ),
 
-    // Soup Noodles (5)
+    // Soup Noodles (5 — TV Menu #3)
     photoItem(
       "item-sn-taiwanese-beef",
       "cat-soup-noodles",
@@ -564,72 +569,142 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     photoItem(
       "item-sn-japanese",
       "cat-soup-noodles",
-      "Japanese Style Noodle",
+      "Japanese Style Ramen Noodle",
       "/assets/food/soups-noodle/japanese-style-noodle.jpg",
       5,
       17.75,
       [],
-      "Warm, comforting Japanese-style noodle soup prepared with rich broth and toppings."
+      "Warm, comforting Japanese-style ramen noodle soup prepared with rich broth and toppings."
     ),
 
-    // Rice Bowls (16)
+    // Rice Bowls & Entrées (Consolidated per Main TV Menu #1)
     photoItem(
-      "item-rb-roast-duck",
+      "item-ent-general-tso",
       "cat-rice-bowls",
-      "Roast Duck Over Rice",
-      "/assets/food/main-menu/roast-duck-over-rice.jpg",
+      "General Tso’s Chicken",
+      "/assets/food/main-menu/general-tso-s-chicken.jpg",
       1,
       17.95,
-      [],
-      "Succulent roast duck served over steamed rice with fresh vegetables."
-    ),
-    photoItem(
-      "item-rb-roast-pork",
-      "cat-rice-bowls",
-      "Roast Pork Over Rice",
-      "/assets/food/main-menu/roast-pork-over-rice.jpg",
-      2,
-      16.95,
-      [],
-      "Savory Cantonese-style roast pork served over steamed rice with fresh vegetables."
+      ["Spicy"],
+      "Crispy chicken tossed in a sweet, savory, and mildly spicy sauce with broccoli, served over steamed rice.",
+      "$17.95 (M) · $22.95 (L)"
     ),
     photoItem(
       "item-rb-beef-broccoli",
       "cat-rice-bowls",
       "Beef Broccoli Over Rice",
       "/assets/food/main-menu/beef-broccoli-over-rice.jpg",
-      3,
-      18.34,
+      2,
+      17.95,
       [],
-      "Tender sliced beef and fresh broccoli cooked in a savory brown sauce, served over steamed rice."
+      "Tender sliced beef and fresh broccoli cooked in a savory brown sauce, served over steamed rice.",
+      "$17.95 (M) · $22.95 (L)"
     ),
     photoItem(
       "item-rb-chicken-broccoli",
       "cat-rice-bowls",
       "Chicken Broccoli Over Rice",
       "/assets/food/main-menu/chicken-broccoli-over-rice.jpg",
-      4,
+      3,
       15.95,
       [],
-      "Tender chicken and fresh broccoli cooked in a savory brown sauce, served over steamed rice."
+      "Tender chicken and fresh broccoli cooked in a savory brown sauce, served over steamed rice.",
+      "$15.95 (M) · $21.95 (L)"
     ),
     photoItem(
       "item-rb-shrimp-broccoli",
       "cat-rice-bowls",
       "Shrimp Broccoli Over Rice",
       "/assets/food/main-menu/shrimp-broccoli-over-rice.jpg",
-      5,
-      18.34,
+      4,
+      17.95,
       [],
-      "Tender shrimp and fresh broccoli cooked in a savory brown sauce, served over steamed rice."
+      "Tender shrimp and fresh broccoli cooked in a savory brown sauce, served over steamed rice.",
+      "$17.95 (M) · $22.95 (L)"
+    ),
+    photoItem(
+      "item-rb-mongolian-beef",
+      "cat-rice-bowls",
+      "Mongolian Beef Over Rice",
+      "/assets/food/main-menu/mongolian-beef-over-rice.jpg",
+      5,
+      17.95,
+      ["Spicy"],
+      "Tender sliced beef stir-fried with onions, red peppers, and scallions in a rich, spicy savory sauce, served over steamed rice.",
+      "$17.95 (M) · $22.95 (L)"
+    ),
+    photoItem(
+      "item-rb-pepper-steak",
+      "cat-rice-bowls",
+      "Green Pepper Steak Over Rice",
+      "/assets/food/main-menu/green-pepper-steak-over-rice.jpg",
+      6,
+      17.95,
+      [],
+      "Tender beef stir-fried with green bell peppers and onions in a savory sauce, served over steamed rice.",
+      "$17.95 (M) · $22.95 (L)"
+    ),
+    photoItem(
+      "item-rb-baby-shrimp",
+      "cat-rice-bowls",
+      "Baby Shrimp w. Hot Pepper Peanuts Over Rice",
+      "/assets/food/main-menu/baby-shrimp-w-hot-pepper-peanuts-over-rice.jpg",
+      7,
+      17.95,
+      ["Spicy"],
+      "Tender baby shrimp stir-fried with hot peppers and peanuts, served over steamed rice.",
+      "$17.95 (M) · $22.95 (L)"
+    ),
+    photoItem(
+      "item-ent-sesame-chicken",
+      "cat-rice-bowls",
+      "Sesame Chicken Over Rice",
+      "/assets/food/main-menu/sesame-chicken-over-rice.jpg",
+      8,
+      16.95,
+      [],
+      "Crispy chicken coated in a sweet sesame glaze and topped with toasted sesame seeds, served over steamed rice.",
+      "$16.95 (M) · $21.95 (L)"
+    ),
+    photoItem(
+      "item-ent-orange-chicken",
+      "cat-rice-bowls",
+      "Orange Chicken Over Rice",
+      "/assets/food/main-menu/orange-chicken.jpg",
+      9,
+      16.95,
+      [],
+      "Crispy chicken coated in a sweet and citrusy orange sauce, served over steamed rice.",
+      "$16.95 (M) · $22.95 (L)"
+    ),
+    photoItem(
+      "item-rb-roast-duck",
+      "cat-rice-bowls",
+      "Roast Duck Over Rice",
+      "/assets/food/main-menu/roast-duck-over-rice.jpg",
+      10,
+      17.95,
+      [],
+      "Succulent roast duck served over steamed rice with fresh vegetables. Whole & half duck also available.",
+      "$17.95 · Half $35.00 · Whole $65.00"
+    ),
+    photoItem(
+      "item-rb-roast-pork",
+      "cat-rice-bowls",
+      "Roast Pork Over Rice",
+      "/assets/food/main-menu/roast-pork-over-rice.jpg",
+      11,
+      16.95,
+      [],
+      "Savory Cantonese-style roast pork served over steamed rice with fresh vegetables."
     ),
     photoItem(
       "item-rb-chicken-teriyaki",
       "cat-rice-bowls",
       "Chicken Teriyaki Over Rice",
       "/assets/food/main-menu/chicken-teriyaki-over-rice.jpg",
-      6,
-      18.34,
+      12,
+      16.95,
       [],
       "Grilled chicken glazed with a sweet and savory teriyaki sauce, served over steamed rice."
     ),
@@ -638,27 +713,17 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "cat-rice-bowls",
       "Salmon Teriyaki Over Rice",
       "/assets/food/main-menu/salmon-teriyaki-over-rice.jpg",
-      7,
+      13,
       18.5,
       [],
       "Grilled salmon glazed with a sweet and savory teriyaki sauce, served over steamed rice."
-    ),
-    photoItem(
-      "item-rb-grilled-eel",
-      "cat-rice-bowls",
-      "Grilled Eel Over Rice",
-      "/assets/food/main-menu/grilled-eel-over-rice.jpg",
-      8,
-      17.77,
-      [],
-      "Glazed grilled eel served over steamed rice."
     ),
     photoItem(
       "item-rb-curry-chicken",
       "cat-rice-bowls",
       "Curry Chicken Over Rice",
       "/assets/food/main-menu/curry-chicken-over-rice.jpg",
-      9,
+      14,
       14.95,
       [],
       "Chicken and fresh vegetables simmered in a fragrant curry sauce, served over steamed rice."
@@ -668,7 +733,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "cat-rice-bowls",
       "Mala Spicy Chicken Over Rice",
       "/assets/food/main-menu/mala-spicy-chicken-over-rice.jpg",
-      10,
+      15,
       16.95,
       ["Spicy"],
       "Tender chicken stir-fried with dried chili peppers and Sichuan peppercorns, served over steamed rice."
@@ -678,125 +743,94 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "cat-rice-bowls",
       "Mapo Tofu w. Minced Beef Over Rice",
       "/assets/food/main-menu/mapo-tofu-w-minced-beef-over-rice.jpg",
-      11,
+      16,
       16.95,
       ["Spicy"],
       "Silky tofu and minced beef simmered in a bold, mildly spicy Sichuan-style sauce, served over steamed rice."
-    ),
-    photoItem(
-      "item-rb-mongolian-beef",
-      "cat-rice-bowls",
-      "Mongolian Beef Over Rice",
-      "/assets/food/main-menu/mongolian-beef-over-rice.jpg",
-      12,
-      17.95,
-      [],
-      "Tender sliced beef stir-fried with onions, red peppers, and scallions in a rich, spicy savory sauce, served over steamed rice."
-    ),
-    photoItem(
-      "item-rb-pepper-steak",
-      "cat-rice-bowls",
-      "Green Pepper Steak Over Rice",
-      "/assets/food/main-menu/green-pepper-steak-over-rice.jpg",
-      13,
-      18.34,
-      [],
-      "Tender beef stir-fried with green bell peppers and onions in a savory sauce, served over steamed rice."
     ),
     photoItem(
       "item-rb-pork-ribs",
       "cat-rice-bowls",
       "Pork Ribs Over Rice",
       "/assets/food/main-menu/pork-ribs-over-rice.jpg",
-      14,
+      17,
       14.95,
       [],
-      "Tender pork ribs with soft bones cooked in a savory house sauce, served over rice."
+      "Tender pork ribs cooked in a savory house sauce, served over steamed rice."
+    ),
+    photoItem(
+      "item-ent-sweet-sour",
+      "cat-rice-bowls",
+      "Sweet & Sour Chicken *Over Rice",
+      "/assets/food/main-menu/sweet-sour-chicken.jpg",
+      18,
+      16.95,
+      [],
+      "Crispy chicken tossed in a tangy sweet and sour sauce with pineapple chunks and bell peppers, served over rice."
+    ),
+    photoItem(
+      "item-ent-mix-veggie-tofu",
+      "cat-rice-bowls",
+      "Mix Veggie w. Tofu",
+      "/assets/food/main-menu/mix-veggie-w-tofu.jpg",
+      19,
+      14.95,
+      ["Vegetarian"],
+      "Wholesome medley of assorted fresh vegetables paired with soft tofu and steamed rice."
+    ),
+    photoItem(
+      "item-ent-wings",
+      "cat-rice-bowls",
+      "Fried Chicken Wings *No Rice",
+      "/assets/food/main-menu/fried-chicken-wings.jpg",
+      20,
+      8.95,
+      [],
+      "Crispy, golden-fried chicken wings served in 4pcs, 6pcs, or 8pcs orders.",
+      "4pcs $8.95 · 6pcs $11.95 · 8pcs $14.50"
+    ),
+    photoItem(
+      "item-rb-bok-choy-garlic",
+      "cat-rice-bowls",
+      "Stir-fried Bok Choy with Garlic *No Rice",
+      "",
+      21,
+      13.5,
+      ["Vegetarian"],
+      "Crisp baby bok choy quickly wok-tossed with fresh sliced garlic."
+    ),
+    photoItem(
+      "item-rb-broccoli-garlic",
+      "cat-rice-bowls",
+      "Stir-fried Broccoli with Garlic *No Rice",
+      "",
+      22,
+      13.5,
+      ["Vegetarian"],
+      "Fresh green broccoli florets stir-fried with aromatic garlic sauce."
+    ),
+    photoItem(
+      "item-rb-grilled-eel",
+      "cat-rice-bowls",
+      "Grilled Eel Over Rice",
+      "/assets/food/main-menu/grilled-eel-over-rice.jpg",
+      23,
+      17.77,
+      [],
+      "Glazed grilled eel served over steamed rice."
     ),
     photoItem(
       "item-rb-pork-chop",
       "cat-rice-bowls",
       "Fried Pork Chop Over Rice",
       "/assets/food/main-menu/fried-pork-chop-over-rice.jpg",
-      15,
+      24,
       17.19,
       [],
       "Crispy fried pork chop served over steamed rice."
     ),
-    photoItem(
-      "item-rb-baby-shrimp",
-      "cat-rice-bowls",
-      "Baby Shrimp w. Hot Pepper Peanuts Over Rice",
-      "/assets/food/main-menu/baby-shrimp-w-hot-pepper-peanuts-over-rice.jpg",
-      16,
-      null,
-      ["Spicy"],
-      "Tender baby shrimp stir-fried with hot peppers and peanuts, served over steamed rice."
-    ),
 
-    // Chinese Entrees (6)
-    photoItem(
-      "item-ent-general-tso",
-      "cat-entrees",
-      "General Tso’s Chicken",
-      "/assets/food/main-menu/general-tso-s-chicken.jpg",
-      1,
-      17.95,
-      [],
-      "Crispy chicken tossed in a sweet, savory, and mildly spicy sauce with broccoli, served over steamed rice."
-    ),
-    photoItem(
-      "item-ent-sesame-chicken",
-      "cat-entrees",
-      "Sesame Chicken Over Rice",
-      "/assets/food/main-menu/sesame-chicken-over-rice.jpg",
-      2,
-      17.19,
-      [],
-      "Crispy chicken coated in a sweet sesame glaze and topped with toasted sesame seeds, served over steamed rice."
-    ),
-    photoItem(
-      "item-ent-orange-chicken",
-      "cat-entrees",
-      "Orange Chicken",
-      "/assets/food/main-menu/orange-chicken.jpg",
-      3,
-      16.95,
-      [],
-      "Crispy chicken coated in a sweet and citrusy orange sauce, served over steamed rice."
-    ),
-    photoItem(
-      "item-ent-sweet-sour",
-      "cat-entrees",
-      "Sweet & Sour Chicken",
-      "/assets/food/main-menu/sweet-sour-chicken.jpg",
-      4,
-      17.24,
-      [],
-      "Crispy chicken tossed in a tangy sweet and sour sauce featuring pineapple chunks and bell peppers, served over steamed rice."
-    ),
-    photoItem(
-      "item-ent-mix-veggie-tofu",
-      "cat-entrees",
-      "Mix Veggie w. Tofu",
-      "/assets/food/main-menu/mix-veggie-w-tofu.jpg",
-      5,
-      14.32,
-      ["Vegetarian"],
-      "Wholesome mix of assorted fresh vegetables paired with soft tofu."
-    ),
-    photoItem(
-      "item-ent-wings",
-      "cat-entrees",
-      "Fried Chicken Wings",
-      "/assets/food/main-menu/fried-chicken-wings.jpg",
-      6,
-      9.14,
-      [],
-      "Crispy, golden-fried chicken wings."
-    ),
-
-    // Appetizers & Dim Sum (8)
+    // Appetizers & Dim Sum (TV Menu #5 & #3)
     photoItem(
       "item-ds-soup-pork-bun",
       "cat-appetizers",
@@ -810,7 +844,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     photoItem(
       "item-ds-crystal-shrimp",
       "cat-appetizers",
-      "Crystal Shrimp Dumpling",
+      "Crystal Shrimp Dumpling (Hak Kow 4pcs)",
       "/assets/food/dim-sum/crystal-shrimp-dumpling.jpg",
       2,
       8.95,
@@ -820,17 +854,17 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     photoItem(
       "item-ds-siu-mai",
       "cat-appetizers",
-      "Pork & Shrimp Siu Mai (4 Pieces)",
+      "Steam Pork & Shrimp Siu Mai (4 Pieces)",
       "/assets/food/dim-sum/pork-shrimp-sul-mal-4-pieces.jpg",
       3,
-      8.95,
+      8.5,
       ["Dim Sum"],
       "Traditional open-faced steamed dumplings filled with a savory blend of pork and shrimp."
     ),
     photoItem(
       "item-ds-roast-pork-bun",
       "cat-appetizers",
-      "Roast Pork Bun",
+      "Roast Pork Bun (2pcs)",
       "/assets/food/dim-sum/roast-pork-bun.jpg",
       4,
       8.75,
@@ -840,7 +874,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     photoItem(
       "item-ds-bok-choy-bun",
       "cat-appetizers",
-      "Bok Choy Pork Bun",
+      "Bok Choy Pork Bun (2pcs)",
       "/assets/food/dim-sum/bok-choy-pork-bun.jpg",
       5,
       8.95,
@@ -854,7 +888,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "/assets/food/dim-sum/scallion-pancake.jpg",
       6,
       8.75,
-      [],
+      ["Vegetarian"],
       "Flaky, pan-fried flatbread layered with fragrant scallions and savory flavors."
     ),
     photoItem(
@@ -870,52 +904,112 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     photoItem(
       "item-ds-sticky-rice",
       "cat-appetizers",
-      "Sticky Rice with Chicken",
+      "Sticky Rice with Chicken (2pcs)",
       "/assets/food/dim-sum/sticky-rice-with-chicken.jpg",
       8,
       9.95,
       ["Dim Sum"],
       "Glutinous rice steamed with chicken, dried shrimp, and shiitake mushrooms, wrapped in lotus leaf."
     ),
-
-    // Beverages
     photoItem(
-      "item-bev-specialty",
+      "item-app-edamame",
+      "cat-appetizers",
+      "Edamame",
+      "",
+      9,
+      7.95,
+      ["Vegetarian"],
+      "Steamed green edamame pods lightly seasoned with sea salt."
+    ),
+    photoItem(
+      "item-app-avocado-salad",
+      "cat-appetizers",
+      "Avocado Salad",
+      "",
+      10,
+      11.95,
+      ["Vegetarian"],
+      "Fresh avocado slices over crisp garden greens with house dressing."
+    ),
+
+    // Cold Drinks & Tea Bar (Regular Beverage Pricing from TV Menu #4)
+    photoItem(
+      "item-bev-tea-latte-brown-sugar",
       "cat-beverages",
-      "Specialty Bubble Tea & Fruit Teas",
-      "/assets/spothopper/drinks/specialty-drinks1.jpg",
+      "Brown Sugar Tea Latte / Bubble Milk",
+      "/assets/spothopper/drinks/specialty-drinks2.jpg",
       1,
       5.95,
-      ["Specialty Drinks"],
-      "Freshly prepared bubble milk teas, passion fruit refreshers, and fruit smoothies."
+      ["Tea Latte", "Crystal Bubbles"],
+      "Creamy milk tea swirled with caramelized brown sugar syrup and brown sugar crystal bubbles.",
+      "16oz $5.95 · 22oz $6.95"
     ),
     photoItem(
-      "item-bev-canned",
+      "item-bev-tea-lattes",
       "cat-beverages",
-      "Canned Soda or Water",
-      "",
+      "Jasmine, Matcha, Mango, Strawberry & Taro Tea Lattes",
+      "/assets/spothopper/drinks/specialty-drinks1.jpg",
       2,
-      1.5
+      5.95,
+      ["Tea Latte", "Boba Available"],
+      "Handcrafted Jasmine Green, Matcha, Taro Creamy, Mango, and Strawberry Tea Lattes (available with brown sugar crystal bubbles).",
+      "16oz $5.95 · 22oz $6.95"
     ),
     photoItem(
-      "item-bev-bottled",
+      "item-bev-fruit-teas",
       "cat-beverages",
-      "Bottled Soda",
-      "",
+      "Fruit Refresh Teas (Passion Fruit, Peach, Mango, Strawberry)",
+      "/assets/spothopper/drinks/specialty-drinks1.jpg",
       3,
-      2.5
+      4.99,
+      ["Fruit Tea", "Yogurt Popping Bubbles"],
+      "Chilled fruit green & black teas topped with yogurt popping bubbles.",
+      "16oz $4.99 · 22oz $5.99"
+    ),
+    photoItem(
+      "item-bev-smoothies",
+      "cat-beverages",
+      "Fruit Smoothies (Mango, Passion Fruit, Strawberry, Peach)",
+      "/assets/spothopper/drinks/specialty-drinks1.jpg",
+      4,
+      6.15,
+      ["Smoothie", "22oz"],
+      "Rich, creamy blended fruit smoothies served ice-cold.",
+      "22oz $6.15"
+    ),
+    photoItem(
+      "item-bev-lemonades",
+      "cat-beverages",
+      "Lemonades & Citrus Teas (Classic, Rose Blossom, Grapefruit, Lemon Tea)",
+      "/assets/spothopper/drinks/specialty-drinks1.jpg",
+      5,
+      4.99,
+      ["Lemonade"],
+      "Classic Lemonade, Rose Blossom Lemonade, Grapefruit Lemonade, Lemon Black Tea, and Lemon Green Tea.",
+      "16oz $4.99 · 22oz $5.95"
+    ),
+    photoItem(
+      "item-bev-pure-leaf",
+      "cat-beverages",
+      "Pure Leaf Iced Black & Green Teas",
+      "/assets/spothopper/drinks/specialty-drinks1.jpg",
+      6,
+      3.95,
+      ["Unsweetened / Sweetened"],
+      "Freshly brewed Iced Black Tea or Iced Green Tea, available unsweetened or sweetened.",
+      "16oz $3.95 · 22oz $4.95"
     ),
 
-    // Pan-Fried Noodles (11)
+    // Pan-Fried Noodles (11 — TV Menu #2)
     photoItem(
       "item-pf-house-lo-mein",
       "cat-pan-fried-noodles",
       "House Pan Fried Lo Mein",
       "/assets/food/lo-mein-noodle/house-pan-fried-lo-mein.jpg",
       1,
-      17.5,
+      17.95,
       [],
-      "Springy lo mein noodles pan-fried with beef, chicken, shrimp, and fresh vegetables in a savory sauce."
+      "Springy lo mein noodles pan-fried with beef, shrimp, chicken, and fresh vegetables in a savory sauce."
     ),
     photoItem(
       "item-pf-beef-lo-mein",
@@ -933,7 +1027,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Chicken Pan Fried Lo Mein Noodle",
       "/assets/food/lo-mein-noodle/chicken-pan-fried-lo-mein-noodle.jpg",
       3,
-      16.95,
+      16.5,
       [],
       "Springy lo mein noodles pan-fried with tender chicken and fresh vegetables in a savory sauce."
     ),
@@ -943,7 +1037,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Shrimp Pan Fried Lo Mein Noodle",
       "/assets/food/lo-mein-noodle/shrimp-pan-fried-lo-mein-noodle.jpg",
       4,
-      null,
+      16.95,
       [],
       "Springy lo mein noodles pan-fried with shrimp and fresh vegetables in a savory sauce."
     ),
@@ -953,7 +1047,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Vegetable Pan Fried Lo Mein Noodle",
       "/assets/food/lo-mein-noodle/vegetable-pan-fried-lo-mein-noodle.jpg",
       5,
-      null,
+      15.75,
       ["Vegetarian"],
       "Springy lo mein noodles pan-fried with assorted fresh vegetables in a savory sauce."
     ),
@@ -965,7 +1059,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       6,
       17.5,
       [],
-      "Rice noodles stir-fried with beef, chicken, shrimp, egg, and fresh vegetables."
+      "Rice noodles stir-fried with beef, shrimp, chicken, egg, and fresh vegetables."
     ),
     photoItem(
       "item-pf-beef-rice-noodle",
@@ -973,7 +1067,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Beef Pan Fried Rice Noodle",
       "/assets/food/lo-mein-noodle/beef-pan-fried-rice-noodle.jpg",
       7,
-      null,
+      17.95,
       [],
       "Rice noodles stir-fried with tender beef, egg, and fresh vegetables."
     ),
@@ -993,7 +1087,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Shrimp Pan Fried Rice Noodle",
       "/assets/food/lo-mein-noodle/shrimp-pan-fried-rice-noodle.jpg",
       9,
-      null,
+      17.95,
       [],
       "Rice noodles stir-fried with shrimp, egg, and fresh vegetables."
     ),
@@ -1013,12 +1107,12 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Vegetable Pan Fried Rice Noodle",
       "/assets/food/lo-mein-noodle/vegetable-pan-fried-rice-noodle.jpg",
       11,
-      null,
+      15.95,
       ["Vegetarian"],
       "Rice noodles stir-fried with eggs and assorted fresh vegetables."
     ),
 
-    // Fried Rice (7)
+    // Fried Rice (7 — TV Menu #2)
     photoItem(
       "item-fr-house",
       "cat-fried-rice",
@@ -1087,10 +1181,11 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       7,
       9.95,
       ["Vegetarian"],
-      "Classic wok-tossed fried rice prepared with egg, peas, carrots, and scallions."
+      "Classic wok-tossed fried rice prepared with egg, peas, carrots, and scallions.",
+      "$9.95 (M) · $11.95 (L)"
     ),
 
-    // Soups (3)
+    // Soups (3 — TV Menu #3)
     photoItem(
       "item-soup-hot-sour",
       "cat-soups",
@@ -1099,7 +1194,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       1,
       5.95,
       ["Spicy"],
-      "A classic Chinese soup with chicken, mushrooms, bamboo shoots, tofu, and egg in a tangy savory broth."
+      "Classic Chinese soup with black mushroom, chicken, bamboo shoots, tofu, and egg in a tangy savory broth."
     ),
     photoItem(
       "item-soup-egg-drop",
@@ -1119,10 +1214,10 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       3,
       5.25,
       [],
-      "Traditional soup made with savory fermented soybean paste, tofu, seaweed, and scallions."
+      "Traditional Japanese miso soup made with savory fermented soybean paste, tofu, seaweed, and scallions."
     ),
 
-    // Desserts (7)
+    // Desserts (7 — TV Menu #3)
     photoItem(
       "item-des-sesame-ball",
       "cat-desserts",
@@ -1156,10 +1251,12 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     photoItem(
       "item-des-mochi",
       "cat-desserts",
-      "Mochi",
+      "Mochi (4pcs)",
       "/assets/food/dessert/mochi.jpg",
       4,
-      null
+      8.95,
+      [],
+      "Soft sweet rice cake ice cream bites in Vanilla, Mango, or Strawberry."
     ),
     photoItem(
       "item-des-cheesecake",
@@ -1167,7 +1264,9 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Cheesecake",
       "/assets/food/dessert/cheesecake.jpg",
       5,
-      null
+      9.75,
+      [],
+      "Classic rich and creamy New York-style cheesecake slice."
     ),
     photoItem(
       "item-des-tiramisu",
@@ -1175,7 +1274,9 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Tiramisu",
       "/assets/food/dessert/tiramisu.jpg",
       6,
-      null
+      10.0,
+      [],
+      "Espresso-soaked ladyfingers layered with velvety mascarpone cream."
     ),
     photoItem(
       "item-des-apple-pie",
@@ -1183,34 +1284,36 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Apple Pie",
       "/assets/food/dessert/apple-pie.jpg",
       7,
-      null
+      9.75,
+      [],
+      "Golden baked apple pastry served warm."
     ),
   ],
   addons: [
     {
       id: "addon-extra-entree",
-      name: "Extra entrée",
+      name: "Additional Entrée / Substitute Base",
       price: 3.0,
       confirmed: true,
       visible: true,
     },
     {
       id: "addon-canned-drink",
-      name: "Canned soda or water",
+      name: "Can of Soda or Spring Water (Lunch Add-On)",
       price: 1.5,
       confirmed: true,
       visible: true,
     },
     {
       id: "addon-bottled-soda",
-      name: "Bottled soda",
+      name: "Bottle Soda (Lunch Add-On)",
       price: 2.5,
       confirmed: true,
       visible: true,
     },
     {
       id: "addon-soup",
-      name: "Soup",
+      name: "Miso Soup or Hot & Sour Soup",
       price: 2.5,
       confirmed: true,
       visible: true,
@@ -1271,16 +1374,16 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       lunchBoxPricing: {
         classic: 12.5,
         deluxe: 14.5,
-        ultimate: 16.5,
+        ultimate: 15.5,
         confirmed: true,
       },
       lunchSpecial: {
         enabled: true,
-        title: "Lunch Special",
+        title: "Large Portion Lunch Special",
         price: 13.99,
         description:
-          "With a complimentary canned beverage or miso soup (subject to confirmation).",
-        confirmed: false,
+          "Daily 11:00 AM – 3:30 PM. Includes a FREE Can of Soda or Spring Water (Miso Soup or Hot & Sour Soup +$2.50).",
+        confirmed: true,
       },
       seoTitle:
         "Times Square (688 8th Ave) | Housemade Dumplings NYC | Emperor Dumpling",
@@ -1327,11 +1430,11 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       },
       lunchSpecial: {
         enabled: true,
-        title: "Lunch Special",
+        title: "Large Portion Lunch Special",
         price: 13.99,
         description:
-          "With a complimentary canned beverage or miso soup (subject to confirmation).",
-        confirmed: false,
+          "Daily 11:00 AM – 3:30 PM. Includes a FREE Can of Soda or Spring Water (Miso Soup or Hot & Sour Soup +$2.50).",
+        confirmed: true,
       },
       seoTitle:
         "Herald Square (820 6th Ave) | Dumplings Near Herald Square | Emperor Dumpling",
@@ -1381,11 +1484,11 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       },
       lunchSpecial: {
         enabled: true,
-        title: "Lunch Special",
+        title: "Large Portion Lunch Special",
         price: 13.99,
         description:
-          "With a complimentary canned beverage or miso soup (subject to confirmation).",
-        confirmed: false,
+          "Daily 11:00 AM – 3:30 PM. Includes a FREE Can of Soda or Spring Water (Miso Soup or Hot & Sour Soup +$2.50).",
+        confirmed: true,
       },
       seoTitle:
         "Chelsea (293 7th Ave) | Dumplings Chelsea NYC | Emperor Dumpling",
@@ -1432,11 +1535,11 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       },
       lunchSpecial: {
         enabled: true,
-        title: "Lunch Special",
+        title: "Large Portion Lunch Special",
         price: 13.99,
         description:
-          "With a complimentary canned beverage or miso soup (subject to confirmation).",
-        confirmed: false,
+          "Daily 11:00 AM – 3:30 PM. Includes a FREE Can of Soda or Spring Water (Miso Soup or Hot & Sour Soup +$2.50).",
+        confirmed: true,
       },
       seoTitle:
         "Midtown East (685 3rd Ave) | Chinese Lunch Midtown Manhattan | Emperor Dumpling",
@@ -1484,11 +1587,11 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       },
       lunchSpecial: {
         enabled: true,
-        title: "Lunch Special",
+        title: "Large Portion Lunch Special",
         price: 13.99,
         description:
-          "With a complimentary canned beverage or miso soup (subject to confirmation).",
-        confirmed: false,
+          "Daily 11:00 AM – 3:30 PM. Includes a FREE Can of Soda or Spring Water (Miso Soup or Hot & Sour Soup +$2.50).",
+        confirmed: true,
       },
       seoTitle:
         "Upper East Side (1396 Madison Ave) | Chinese Food Upper East Side | Emperor Dumpling",

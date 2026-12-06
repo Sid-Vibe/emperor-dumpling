@@ -15,6 +15,12 @@ import { MediaFrame } from "@/components/MediaFrame";
 import { OrderTriggerButton } from "@/components/HeroOrderButton";
 import { LunchPricingSection } from "@/components/LunchPricingSection";
 import { HeroSlideshow } from "@/components/HeroSlideshow";
+import { ReviewsShowcase } from "@/components/ReviewsShowcase";
+import {
+  InstagramLogo,
+  RedNoteLogo,
+  TikTokLogo,
+} from "@/components/SocialIcons";
 
 export const dynamic = "force-dynamic";
 
@@ -49,9 +55,9 @@ export default async function HomePage({
 
   const featuredHighlights = [
     {
-      title: "House Shrimp Pork Mushrooms Dumpling",
-      price: "$10.95",
-      subtitle: "Housemade Dumplings · Steamed or Pan-Fried",
+      title: "House Shrimp & Pork Dumplings",
+      price: "$10.95+",
+      subtitle: "Housemade Dumplings · Steamed, Pan-Fried or Soup",
       imageUrl: "/assets/food/dumpling/house-shrimp-pork-mushrooms-dumpling.jpg",
       href: `/menu?category=housemade-dumplings${
         isDraftPreview ? "&preview=draft" : ""
@@ -59,35 +65,44 @@ export default async function HomePage({
       cropMode: "plate-circle" as const,
     },
     {
-      title: "Soup Pork Bun (4 Pieces)",
-      price: "$10.50",
-      subtitle: "Steamed Dim Sum & Bamboo Baskets",
-      imageUrl: "/assets/food/dim-sum/soup-pork-bun.jpg",
-      href: `/menu?category=appetizers${
+      title: "General Tso’s Chicken",
+      price: "$17.95 (M)",
+      subtitle: "Rice Bowls & Entrées · Crispy Glazed Chicken",
+      imageUrl: "/assets/food/main-menu/general-tso-s-chicken.jpg",
+      href: `/menu?category=rice-bowls${
         isDraftPreview ? "&preview=draft" : ""
       }`,
-      cropMode: "plate-circle" as const,
+      cropMode: "plate-tight" as const,
     },
     {
-      title: "Taiwanese Beef Noodle or Rice Noodle",
+      title: "House Pan-Fried Lo Mein",
       price: "$17.95",
-      subtitle: "Comforting Broth & Tender Braised Beef",
-      imageUrl:
-        "/assets/food/soups-noodle/taiwanese-beef-noodle-or-rice-noodle.jpg",
-      href: `/menu?category=soup-noodles${
+      subtitle: "Wok-Seared Noodles · Beef, Shrimp & Chicken",
+      imageUrl: "/assets/food/lo-mein-noodle/house-pan-fried-lo-mein.jpg",
+      href: `/menu?category=pan-fried-noodles${
         isDraftPreview ? "&preview=draft" : ""
       }`,
       cropMode: "plate-circle" as const,
     },
     {
-      title: "House Fried Rice",
-      price: "$16.95",
-      subtitle: "Wok-Tossed Rice & Over-Rice Favorites",
-      imageUrl: "/assets/food/fried-rice/house-fried-rice.jpg",
+      title: "Roast Pork Fried Rice",
+      price: "$14.95",
+      subtitle: "Emperor Fried Rice · Wok-Tossed Daily",
+      imageUrl: "/assets/food/fried-rice/roast-pork-fried-rice.jpg",
       href: `/menu?category=fried-rice${
         isDraftPreview ? "&preview=draft" : ""
       }`,
       cropMode: "plate-tight" as const,
+    },
+    {
+      title: "Japanese-Style Ramen Noodles",
+      price: "$17.75",
+      subtitle: "Emperor Soup Noodles · Rich Broth & Toppings",
+      imageUrl: "/assets/food/soups-noodle/japanese-style-noodle.jpg",
+      href: `/menu?category=soup-noodles${
+        isDraftPreview ? "&preview=draft" : ""
+      }`,
+      cropMode: "plate-circle" as const,
     },
   ];
 
@@ -189,12 +204,12 @@ export default async function HomePage({
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {featuredHighlights.map((dish) => (
               <Link
                 key={dish.title}
                 href={dish.href}
-                className="group flex flex-col border border-[#EAE2D5] bg-[#FAF7F2] transition hover:border-[#A31B1B]"
+                className="group flex flex-col rounded-xl border border-[#EAE2D5] bg-[#FAF7F2] transition hover:-translate-y-0.5 hover:border-[#A31B1B]"
               >
                 <MediaFrame
                   src={dish.imageUrl}
@@ -289,7 +304,6 @@ export default async function HomePage({
                   src={cat.imageUrl}
                   alt={cat.imageAlt || cat.name}
                   placeholderLabel={cat.name}
-                  placeholderNote="Category photo slot — upload in Admin CMS"
                   aspectClass="aspect-[4/3]"
                 />
                 <div className="flex flex-1 flex-col justify-between p-5">
@@ -310,21 +324,21 @@ export default async function HomePage({
             ))}
             <Link
               href={`/menu${previewSuffix}`}
-              className="group flex flex-col justify-between border border-[#D8CFC0] bg-[#171311] p-6 text-[#FAF7F2] transition hover:border-[#B88E44]"
+              className="group flex flex-col justify-between rounded-xl border border-[#6C1414] bg-[#8B1E1E] p-6 text-[#FAF7F2] shadow-md transition hover:bg-[#7A1818]"
             >
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF6A]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5E6C8]">
                   Complete Menu
                 </p>
                 <h3 className="mt-3 font-serif-display text-3xl font-semibold leading-tight text-white">
-                  Pan-Fried Noodles, Fried Rice, Soups & Desserts
+                  Pan-Fried Noodles, Fried Rice, Soups &amp; Desserts
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#D6CFC5]">
+                <p className="mt-3 text-sm leading-relaxed text-[#F5ECEA]">
                   Browse every photographed dish across all{" "}
                   {visibleCategories.length} categories with location selection.
                 </p>
               </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#D4AF6A]">
+              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5E6C8]">
                 View Full Menu
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </span>
@@ -343,7 +357,6 @@ export default async function HomePage({
                   src={content.homepage.housemadeImageUrl}
                   alt={content.homepage.housemadeImageAlt}
                   placeholderLabel="Housemade Dumplings Craftsmanship"
-                  placeholderNote="Upload authentic dumpling kitchen or close-up photography in Admin CMS."
                   aspectClass="aspect-[4/3]"
                   darkSurface
                 />
@@ -554,7 +567,6 @@ export default async function HomePage({
                 src={content.homepage.cateringImageUrl}
                 alt={content.homepage.cateringImageAlt}
                 placeholderLabel="Catering Presentation"
-                placeholderNote="Upload catering spread photography in Admin CMS."
                 aspectClass="aspect-[4/3]"
                 className="border border-[#E4DBCD]"
               />
@@ -579,26 +591,7 @@ export default async function HomePage({
                   {content.reviews.subheading}
                 </p>
               </div>
-              <div className="mt-10 grid gap-6 md:grid-cols-3">
-                {content.reviews.items.map((rev) => (
-                  <blockquote
-                    key={rev.id}
-                    className="flex flex-col justify-between border border-[#E4DBCD] bg-[#FAF7F2] p-6"
-                  >
-                    <p className="font-serif-display text-xl leading-relaxed text-[#1C1917]">
-                      “{rev.quote}”
-                    </p>
-                    <footer className="mt-6 border-t border-[#E4DBCD] pt-4 text-xs text-[#57534E]">
-                      <p className="font-semibold text-[#1C1917]">
-                        {rev.authorName}
-                      </p>
-                      <p>
-                        {rev.locationName} · {rev.sourceLabel}
-                      </p>
-                    </footer>
-                  </blockquote>
-                ))}
-              </div>
+              <ReviewsShowcase reviews={content.reviews.items} />
             </>
           )}
 
@@ -680,46 +673,44 @@ export default async function HomePage({
                     platform: "Instagram",
                     handle: content.social.instagramHandle,
                     url: content.social.instagramUrl,
+                    icon: <InstagramLogo className="h-9 w-9 shrink-0" />,
                   },
                   {
                     platform: "TikTok",
                     handle: content.social.tiktokHandle,
                     url: content.social.tiktokUrl,
+                    icon: <TikTokLogo className="h-9 w-9 shrink-0" />,
                   },
                   {
                     platform: "RedNote",
                     handle: content.social.rednoteHandle,
                     url: content.social.rednoteUrl,
+                    icon: <RedNoteLogo className="h-9 w-9 shrink-0" />,
                   },
                 ].map((channel) => (
-                  <div
+                  <a
                     key={channel.platform}
-                    className="flex flex-col justify-between border border-[#E4DBCD] bg-[#FAF7F2] p-5"
+                    href={channel.url || "#"}
+                    target={channel.url ? "_blank" : undefined}
+                    rel={channel.url ? "noopener noreferrer" : undefined}
+                    className="group flex flex-col justify-between rounded-xl border border-[#E4DBCD] bg-[#FAF7F2] p-5 transition hover:-translate-y-0.5 hover:border-[#8B1E1E] hover:bg-white hover:shadow-md"
                   >
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8B1E1E]">
-                        {channel.platform}
-                      </p>
-                      <p className="mt-2 text-sm font-medium text-[#1C1917]">
-                        {channel.handle}
-                      </p>
+                    <div className="flex items-center gap-3">
+                      {channel.icon}
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8B1E1E]">
+                          {channel.platform}
+                        </p>
+                        <p className="truncate text-sm font-semibold text-[#1C1917]">
+                          {channel.handle}
+                        </p>
+                      </div>
                     </div>
-                    {channel.url ? (
-                      <a
-                        href={channel.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#1C1917] underline underline-offset-4 hover:text-[#8B1E1E]"
-                      >
-                        Follow
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <span className="mt-4 text-[11px] text-[#78716C]">
-                        Editable link in Admin CMS
-                      </span>
-                    )}
-                  </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#1C1917] group-hover:text-[#8B1E1E]">
+                      Follow Us
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </a>
                 ))}
               </div>
             </div>

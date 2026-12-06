@@ -20,7 +20,10 @@ export function CateringInquiryForm({
   const [preferredLocationSlug, setPreferredLocationSlug] = useState(
     defaultLocationSlug || locations[0]?.slug || ""
   );
+  const [serviceType, setServiceType] = useState("Pickup");
   const [notes, setNotes] = useState("");
+  const [website, setWebsite] = useState("");
+  const [mountedAt] = useState(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{
     type: "success" | "error";
@@ -44,8 +47,11 @@ export function CateringInquiryForm({
           phone,
           eventDateTime,
           guestCount,
+          serviceType,
           preferredLocationSlug,
           notes,
+          website,
+          submittedAt: mountedAt,
         }),
       });
       const data = (await res.json()) as {
@@ -63,8 +69,8 @@ export function CateringInquiryForm({
       } else {
         setResult({
           type: "success",
-          message: "Your catering inquiry has been recorded.",
-          detail: data.emailStatusNote,
+          message:
+            "Thank you! Your catering inquiry has been received. Our team will follow up shortly.",
         });
         setCustomerName("");
         setCompanyName("");
@@ -97,10 +103,22 @@ export function CateringInquiryForm({
         Inquire About Group & Corporate Catering
       </h2>
       <p className="mt-2 text-sm text-[#57534E]">
-        Share your event details and preferred Manhattan location. Inquiries are
-        saved directly to the Emperor Dumpling Catering Inbox (and forwarded by
-        email when an email service is configured).
+        Available across all five Manhattan locations. Share your event
+        details and pickup or delivery preference below and our team will respond
+        promptly.
       </p>
+
+      <div aria-hidden="true" className="hidden">
+        <label htmlFor="cat-website">Website</label>
+        <input
+          id="cat-website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
 
       {result && (
         <div
@@ -227,7 +245,7 @@ export function CateringInquiryForm({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label
             htmlFor="cat-location"
             className="block text-xs font-semibold uppercase tracking-wider text-[#1C1917]"
@@ -246,6 +264,25 @@ export function CateringInquiryForm({
               </option>
             ))}
             <option value="any">Any / Nearest Manhattan Location</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="cat-service-type"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#1C1917]"
+          >
+            Pickup / Delivery Preference *
+          </label>
+          <select
+            id="cat-service-type"
+            value={serviceType}
+            onChange={(e) => setServiceType(e.target.value)}
+            className="focus-ring mt-1.5 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#1C1917]"
+          >
+            <option value="Pickup">Store Pickup</option>
+            <option value="Delivery">Manhattan Delivery</option>
+            <option value="Flexible">Open to Pickup or Delivery</option>
           </select>
         </div>
 

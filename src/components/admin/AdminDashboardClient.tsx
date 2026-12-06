@@ -24,18 +24,23 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Users,
   UtensilsCrossed,
 } from "lucide-react";
 import type {
   CateringInquiry,
+  ContactInquiry,
+  HiringApplication,
   MenuCategory,
   MenuItem,
+  PrivateEventInquiry,
   PromotionItem,
   SiteContent,
   VerifiedReview,
 } from "@/lib/types";
 import { computeReadinessChecklist } from "@/lib/utils";
 import { ImagePickerField } from "./ImagePickerField";
+import { CustomersCrmTab } from "./CustomersCrmTab";
 
 type TabId =
   | "overview"
@@ -46,6 +51,7 @@ type TabId =
   | "catering-social"
   | "media"
   | "inquiries"
+  | "customers"
   | "history";
 
 interface AuthStatus {
@@ -101,18 +107,31 @@ export function AdminDashboardClient({
   const [uploads, setUploads] = useState<UploadedFileSummary[]>([]);
   const [snapshots, setSnapshots] = useState<SnapshotSummary[]>([]);
   const [inquiries, setInquiries] = useState<CateringInquiry[]>([]);
+  const [privateEvents, setPrivateEvents] = useState<PrivateEventInquiry[]>([]);
+  const [hiringApps, setHiringApps] = useState<HiringApplication[]>([]);
+  const [contactMsgs, setContactMsgs] = useState<ContactInquiry[]>([]);
   const [publishNote, setPublishNote] = useState("");
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
     try {
-      const [contentRes, uploadsRes, historyRes, inquiriesRes] =
-        await Promise.all([
-          fetch("/api/cms/content"),
-          fetch("/api/cms/upload"),
-          fetch("/api/cms/history"),
-          fetch("/api/catering-inquiry"),
-        ]);
+      const [
+        contentRes,
+        uploadsRes,
+        historyRes,
+        inquiriesRes,
+        privateRes,
+        hiringRes,
+        contactRes,
+      ] = await Promise.all([
+        fetch("/api/cms/content"),
+        fetch("/api/cms/upload"),
+        fetch("/api/cms/history"),
+        fetch("/api/catering-inquiry"),
+        fetch("/api/private-event-inquiry"),
+        fetch("/api/hiring-application"),
+        fetch("/api/contact"),
+      ]);
 
       if (contentRes.ok) {
         const cData = (await contentRes.json()) as {
@@ -140,6 +159,24 @@ export function AdminDashboardClient({
           inquiries: CateringInquiry[];
         };
         setInquiries(iData.inquiries);
+      }
+      if (privateRes.ok) {
+        const pData = (await privateRes.json()) as {
+          inquiries: PrivateEventInquiry[];
+        };
+        setPrivateEvents(pData.inquiries);
+      }
+      if (hiringRes.ok) {
+        const haData = (await hiringRes.json()) as {
+          applications: HiringApplication[];
+        };
+        setHiringApps(haData.applications);
+      }
+      if (contactRes.ok) {
+        const cmData = (await contactRes.json()) as {
+          inquiries: ContactInquiry[];
+        };
+        setContactMsgs(cmData.inquiries);
       }
     } finally {
       setLoading(false);
@@ -436,8 +473,18 @@ export function AdminDashboardClient({
     },
     {
       id: "inquiries",
-      label: `Inquiries (${inquiries.length})`,
+      label: `Inbox (${
+        inquiries.length +
+        privateEvents.length +
+        hiringApps.length +
+        contactMsgs.length
+      })`,
       icon: <Inbox className="h-4 w-4" />,
+    },
+    {
+      id: "customers",
+      label: "Customers (CSV)",
+      icon: <Users className="h-4 w-4" />,
     },
     {
       id: "history",
@@ -752,6 +799,26 @@ export function AdminDashboardClient({
                         settings: {
                           ...d.settings,
                           defaultSeoDescription: e.target.value,
+                        },
+                      }))
+                    }
+                    className="mt-1 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider">
+                    Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="G-XXXXXXXXXX (optional)"
+                    value={draft.settings.googleAnalyticsId || ""}
+                    onChange={(e) =>
+                      updateDraft((d) => ({
+                        ...d,
+                        settings: {
+                          ...d.settings,
+                          googleAnalyticsId: e.target.value,
                         },
                       }))
                     }
@@ -1621,7 +1688,23 @@ export function AdminDashboardClient({
                               }))
                             }
                             placeholder="Base Price ($)"
-                            className="w-28 border border-[#D8CFC0] bg-white px-2.5 py-1.5 text-sm"
+                            className="w-24 border border-[#D8CFC0] bg-white px-2.5 py-1.5 text-sm"
+                          />
+                          <input
+                            type="text"
+                            value={item.priceDisplay || ""}
+                            onChange={(e) =>
+                              updateDraft((d) => ({
+                                ...d,
+                                menuItems: d.menuItems.map((m) =>
+                                  m.id === item.id
+                                    ? { ...m, priceDisplay: e.target.value }
+                                    : m
+                                ),
+                              }))
+                            }
+                            placeholder="Display e.g. $17.95 (M) / $22.95 (L)"
+                            className="min-w-0 flex-1 border border-[#D8CFC0] bg-white px-2.5 py-1.5 text-xs"
                           />
                           <label className="flex items-center gap-1 text-xs">
                             <input
@@ -2253,70 +2336,204 @@ export function AdminDashboardClient({
             </div>
           )}
 
-          {/* TAB: CATERING INQUIRIES */}
+          {/* TAB: UNIFIED INBOX */}
           {activeTab === "inquiries" && (
-            <div className="border border-[#D8CFC0] bg-white p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8DC] pb-4">
-                <div>
-                  <h2 className="font-serif-display text-2xl font-semibold">
-                    Catering Inquiries Inbox
-                  </h2>
-                  <p className="text-xs text-[#57534E]">
-                    Email notifications:{" "}
-                    {auth.emailNotificationsConfigured
-                      ? "Active (Resend API configured)"
-                      : "Not configured — inquiries are stored here safely."}
-                  </p>
+            <div className="space-y-6">
+              <div className="border border-[#D8CFC0] bg-white p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8DC] pb-4">
+                  <div>
+                    <h2 className="font-serif-display text-2xl font-semibold">
+                      Catering, Private Events, Hiring &amp; Contact Inbox
+                    </h2>
+                    <p className="text-xs text-[#57534E]">
+                      Email notifications:{" "}
+                      {auth.emailNotificationsConfigured
+                        ? "Active (Resend API configured)"
+                        : "Not configured — submissions are stored here."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loadWorkspace}
+                    className="inline-flex items-center gap-1 border border-[#D8CFC0] px-3 py-1.5 text-xs"
+                  >
+                    <RefreshCw className="h-3 w-3" /> Refresh
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={loadWorkspace}
-                  className="inline-flex items-center gap-1 border border-[#D8CFC0] px-3 py-1.5 text-xs"
-                >
-                  <RefreshCw className="h-3 w-3" /> Refresh
-                </button>
-              </div>
 
-              {inquiries.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#78716C]">
-                  No catering inquiries received yet.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {inquiries.map((inq) => (
-                    <div
-                      key={inq.id}
-                      className="border border-[#E4DBCD] bg-[#FAF7F2] p-4 text-sm"
-                    >
-                      <div className="flex flex-wrap justify-between gap-2">
-                        <p className="font-semibold text-[#1C1917]">
-                          {inq.customerName}{" "}
-                          {inq.companyName ? `· ${inq.companyName}` : ""}
+                {/* Catering */}
+                <h3 className="pt-2 text-xs font-bold uppercase tracking-wider text-[#8B1E1E]">
+                  Catering Inquiries ({inquiries.length})
+                </h3>
+                {inquiries.length === 0 ? (
+                  <p className="text-xs text-[#78716C]">
+                    No catering inquiries received yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {inquiries.map((inq) => (
+                      <div
+                        key={inq.id}
+                        className="border border-[#E4DBCD] bg-[#FAF7F2] p-4 text-sm"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <p className="font-semibold text-[#1C1917]">
+                            {inq.customerName}{" "}
+                            {inq.companyName ? `· ${inq.companyName}` : ""}
+                          </p>
+                          <span className="text-xs text-[#78716C]">
+                            {new Date(inq.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#44403C]">
+                          Email: {inq.email} · Phone: {inq.phone} · Guests:{" "}
+                          {inq.guestCount} · Service:{" "}
+                          {inq.serviceType || "Flexible"} · Event:{" "}
+                          {inq.eventDateTime}
                         </p>
-                        <span className="text-xs text-[#78716C]">
-                          {new Date(inq.createdAt).toLocaleString()}
-                        </span>
+                        <p className="mt-1 text-xs font-medium text-[#8B1E1E]">
+                          Preferred Location: {inq.preferredLocationName}
+                        </p>
+                        {inq.notes && (
+                          <p className="mt-2 border-t border-[#E4DBCD] pt-2 text-xs text-[#44403C]">
+                            {inq.notes}
+                          </p>
+                        )}
                       </div>
-                      <p className="mt-1 text-xs text-[#44403C]">
-                        Email: {inq.email} · Phone: {inq.phone} · Guests:{" "}
-                        {inq.guestCount} · Event: {inq.eventDateTime}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-[#8B1E1E]">
-                        Preferred Location: {inq.preferredLocationName}
-                      </p>
-                      {inq.notes && (
-                        <p className="mt-2 border-t border-[#E4DBCD] pt-2 text-xs text-[#44403C]">
-                          {inq.notes}
+                    ))}
+                  </div>
+                )}
+
+                {/* 8th Ave Private Parties */}
+                <h3 className="border-t border-[#EFE8DC] pt-4 text-xs font-bold uppercase tracking-wider text-[#8B1E1E]">
+                  8th Ave Private Party Requests ({privateEvents.length})
+                </h3>
+                {privateEvents.length === 0 ? (
+                  <p className="text-xs text-[#78716C]">
+                    No private event bookings yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {privateEvents.map((pe) => (
+                      <div
+                        key={pe.id}
+                        className="border border-[#E4DBCD] bg-[#FAF7F2] p-4 text-sm"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <p className="font-semibold text-[#1C1917]">
+                            {pe.customerName} · {pe.occasion}
+                          </p>
+                          <span className="text-xs text-[#78716C]">
+                            {new Date(pe.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#44403C]">
+                          Email: {pe.email} · Phone: {pe.phone} · Guests:{" "}
+                          {pe.guestCount} · Event: {pe.eventDateTime}
                         </p>
-                      )}
-                      <p className="mt-2 text-[11px] text-[#78716C]">
-                        {inq.emailStatusNote}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
+                        {pe.notes && (
+                          <p className="mt-2 border-t border-[#E4DBCD] pt-2 text-xs text-[#44403C]">
+                            {pe.notes}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Hiring Applications */}
+                <h3 className="border-t border-[#EFE8DC] pt-4 text-xs font-bold uppercase tracking-wider text-[#8B1E1E]">
+                  Job Applications ({hiringApps.length})
+                </h3>
+                {hiringApps.length === 0 ? (
+                  <p className="text-xs text-[#78716C]">
+                    No job applications yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {hiringApps.map((app) => (
+                      <div
+                        key={app.id}
+                        className="border border-[#E4DBCD] bg-[#FAF7F2] p-4 text-sm"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <p className="font-semibold text-[#1C1917]">
+                            {app.fullName} — {app.position}
+                          </p>
+                          <span className="text-xs text-[#78716C]">
+                            {new Date(app.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#44403C]">
+                          Email: {app.email} · Phone: {app.phone} · Availability:{" "}
+                          {app.availability}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-[#8B1E1E]">
+                          Location: {app.preferredLocationName}
+                        </p>
+                        {app.experience && (
+                          <p className="mt-2 border-t border-[#E4DBCD] pt-2 text-xs text-[#44403C]">
+                            {app.experience}
+                          </p>
+                        )}
+                        {app.resumeUrl && (
+                          <a
+                            href={app.resumeUrl}
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#8B1E1E] underline"
+                          >
+                            <Download className="h-3.5 w-3.5" /> Download Resume (
+                            {app.resumeFilename})
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Contact Messages */}
+                <h3 className="border-t border-[#EFE8DC] pt-4 text-xs font-bold uppercase tracking-wider text-[#8B1E1E]">
+                  Contact Us Messages ({contactMsgs.length})
+                </h3>
+                {contactMsgs.length === 0 ? (
+                  <p className="text-xs text-[#78716C]">
+                    No contact messages yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {contactMsgs.map((cm) => (
+                      <div
+                        key={cm.id}
+                        className="border border-[#E4DBCD] bg-[#FAF7F2] p-4 text-sm"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <p className="font-semibold text-[#1C1917]">
+                            {cm.subject} — {cm.name}
+                          </p>
+                          <span className="text-xs text-[#78716C]">
+                            {new Date(cm.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#44403C]">
+                          Email: {cm.email}
+                          {cm.phone ? ` · Phone: ${cm.phone}` : ""} · Store:{" "}
+                          {cm.preferredLocationName}
+                        </p>
+                        <p className="mt-2 border-t border-[#E4DBCD] pt-2 text-xs text-[#44403C]">
+                          {cm.message}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
+          )}
+
+          {/* TAB: CUSTOMERS CRM (CSV) */}
+          {activeTab === "customers" && (
+            <CustomersCrmTab
+              isEphemeralServerless={auth.isEphemeralServerless}
+            />
           )}
 
           {/* TAB: HISTORY & BACKUP */}

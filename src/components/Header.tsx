@@ -11,9 +11,9 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/menu", label: "Menu" },
   { href: "/locations", label: "Locations" },
-  { href: "/catering", label: "Catering" },
+  { href: "/catering", label: "Catering & Events" },
   { href: "/our-story", label: "Our Story" },
-  { href: "/rewards", label: "Rewards" },
+  { href: "/hiring", label: "We're Hiring" },
   { href: "/contact", label: "Contact" },
 ];
 

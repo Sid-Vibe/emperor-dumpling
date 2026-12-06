@@ -55,3 +55,36 @@ body {
   outline: 2px solid var(--imperial-red);
   outline-offset: 2px;
 }
+
+@keyframes kenburnsIn {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes kenburnsOut {
+  0% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-kenburns-in {
+  animation: kenburnsIn 6.5s ease-out forwards;
+}
+
+.animate-kenburns-out {
+  animation: kenburnsOut 6.5s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns-in,
+  .animate-kenburns-out {
+    animation: none;
+  }
+}

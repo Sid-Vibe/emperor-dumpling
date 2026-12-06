@@ -237,17 +237,22 @@ export function InteractiveMenuClient({
                     return (
                       <article
                         key={item.id}
-                        className="group flex flex-col gap-4 border border-[#E4DBCD] bg-white p-5 sm:flex-row"
+                        className="group flex flex-col gap-4 rounded-xl border border-[#E4DBCD] bg-white p-5 transition hover:border-[#8B1E1E] sm:flex-row"
                       >
                         <div className="w-full shrink-0 sm:w-44">
                           <MediaFrame
                             src={item.imageUrl}
                             alt={item.imageAlt || item.name}
                             placeholderLabel={item.name}
-                            placeholderNote="Upload photo in Admin"
                             aspectClass="aspect-[4/3]"
+                            className="rounded-lg border border-[#EFE8DC]"
                             cropMode={
-                              useCirclePlate ? "plate-circle" : "plate-tight"
+                              useCirclePlate
+                                ? "plate-circle"
+                                : category.id === "cat-lunch-box" ||
+                                  category.id === "cat-beverages"
+                                ? "default"
+                                : "plate-tight"
                             }
                           />
                         </div>
@@ -258,13 +263,17 @@ export function InteractiveMenuClient({
                                 {item.name}
                               </h3>
                               <span
-                                className={`shrink-0 font-bold ${
-                                  resolvedPrice === null
+                                className={`shrink-0 text-right font-bold ${
+                                  item.priceDisplay
+                                    ? "text-xs text-[#8B1E1E] sm:text-sm"
+                                    : resolvedPrice === null
                                     ? "text-xs text-[#78716C]"
                                     : "text-base text-[#8B1E1E]"
                                 }`}
                               >
-                                {formatPrice(resolvedPrice)}
+                                {item.priceDisplay
+                                  ? item.priceDisplay
+                                  : formatPrice(resolvedPrice)}
                               </span>
                             </div>
                             {item.description && (
@@ -307,9 +316,9 @@ export function InteractiveMenuClient({
 
               {/* Add-ons under Build Your Own Lunch Box */}
               {isLunchCategory && visibleAddons.length > 0 && (
-                <div className="mt-6 border border-[#E4DBCD] bg-white p-5">
+                <div className="mt-6 rounded-xl border border-[#E4DBCD] bg-white p-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-                    Lunch Box Add-Ons
+                    Lunch Box Customize &amp; Add-Ons · Served Daily 11:00 AM – 3:30 PM
                   </p>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {visibleAddons.map((addon) => (
@@ -321,12 +330,18 @@ export function InteractiveMenuClient({
                           {addon.name}
                         </span>
                         <span className="font-semibold text-[#8B1E1E]">
-                          {formatPrice(addon.price)}
+                          +{formatPrice(addon.price)}
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
+              )}
+
+              {category.slug === "rice-bowls" && (
+                <p className="mt-4 rounded-lg border border-[#E4DBCD] bg-[#FAF7F2] px-4 py-2.5 text-xs text-[#57534E]">
+                  TV Menu Options: Change rice to Fried Rice (+$3.00) or Lo Mein Noodle (+$3.50). All entrées served with 2 sauces (additional sauce +$0.25 · extra side sauce +$1.00). 3.5% in-store discount for cash payment.
+                </p>
               )}
             </section>
           );
