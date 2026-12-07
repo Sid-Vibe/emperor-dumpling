@@ -305,7 +305,14 @@ export default async function CateringPage({
               locations={content.locations}
               defaultLocationSlug={defaultLoc}
             />
-            <PrivateEventInquiryForm />
+            <PrivateEventInquiryForm
+              packages={content.catering.orderConfig?.privateEventPackages || []}
+              stripeEnabledFor8thAve={Boolean(
+                stripeStatuses.find((s) => s.locationSlug === "times-square")
+                  ?.configured
+              )}
+              taxRatePercent={content.catering.orderConfig?.taxRatePercent ?? 8.875}
+            />
           </div>
 
           {/* Direct Storefront Hubs */}

@@ -87,8 +87,14 @@ export function CateringOrderBuilder({
   const [searchQuery, setSearchQuery] = useState("");
 
   const [cart, setCart] = useState<CartLine[]>([]);
-  const [tipMode, setTipMode] = useState<"10" | "15" | "20" | "custom">("15");
+  const [tipMode, setTipMode] = useState<"0" | "10" | "15" | "20" | "custom">(
+    "15"
+  );
   const [customTip, setCustomTip] = useState("0");
+  const [radiusCheck, setRadiusCheck] = useState<{
+    status: "idle" | "checking" | "ok" | "out";
+    message: string;
+  }>({ status: "idle", message: "" });
 
   // Modal state for adding an item with tray options
   const [modalItem, setModalItem] = useState<CateringMenuItem | null>(null);
@@ -146,19 +152,34 @@ export function CateringOrderBuilder({
       ) / 100,
     [cart]
   );
-  const deliveryFee =
-    serviceType === "delivery" && cart.length > 0
-      ? orderConfig.deliveryFee
-      : 0;
+  const deliveryFee = useMemo(() => {
+    if (serviceType !== "delivery" || cart.length === 0) return 0;
+    if (orderConfig.deliveryFeeType === "flat") {
+      return Math.round(orderConfig.deliveryFee * 100) / 100;
+    }
+    return (
+      Math.round(
+        subtotal * ((orderConfig.deliveryFeePercent ?? 10) / 100) * 100
+      ) / 100
+    );
+  }, [
+    serviceType,
+    cart.length,
+    subtotal,
+    orderConfig.deliveryFeeType,
+    orderConfig.deliveryFee,
+    orderConfig.deliveryFeePercent,
+  ]);
   const taxAmount =
     Math.round(subtotal * (orderConfig.taxRatePercent / 100) * 100) / 100;
   const tipAmount = useMemo(() => {
-    if (cart.length === 0) return 0;
+    if (cart.length === 0 || orderConfig.enableTipping === false) return 0;
+    if (tipMode === "0") return 0;
     if (tipMode === "custom") {
       return Math.max(0, Math.round((Number(customTip) || 0) * 100) / 100);
     }
     return Math.round(subtotal * (Number(tipMode) / 100) * 100) / 100;
-  }, [cart.length, subtotal, tipMode, customTip]);
+  }, [cart.length, subtotal, tipMode, customTip, orderConfig.enableTipping]);
   const total =
     Math.round((subtotal + taxAmount + deliveryFee + tipAmount) * 100) / 100;
 
@@ -166,6 +187,69 @@ export function CateringOrderBuilder({
     serviceType === "delivery"
       ? Math.max(orderConfig.minOrderAmount, orderConfig.deliveryMinOrder)
       : orderConfig.minOrderAmount;
+
+  const requiredLeadHours =
+    serviceType === "delivery"
+      ? orderConfig.leadTimeHours || 3
+      : orderConfig.pickupLeadTimeHours ?? orderConfig.leadTimeHours ?? 2;
+
+  const deliveryFeeLabel =
+    orderConfig.deliveryFeeType === "flat"
+      ? `$${orderConfig.deliveryFee.toFixed(2)}`
+      : `${orderConfig.deliveryFeePercent ?? 10}%`;
+
+  const verifyAddressDistance = async () => {
+    if (!deliveryAddress.trim()) return;
+    setRadiusCheck({
+      status: "checking",
+      message: "Checking delivery distance...",
+    });
+    try {
+      const res = await fetch(
+        `/api/catering/check-radius?locationSlug=${encodeURIComponent(
+          selectedLoc.slug
+        )}&address=${encodeURIComponent(deliveryAddress)}`
+      );
+      const json = (await res.json()) as {
+        checked?: boolean;
+        withinRadius?: boolean;
+        distanceMiles?: number | null;
+        maxMiles?: number;
+      };
+      if (
+        json.checked &&
+        json.distanceMiles !== null &&
+        json.distanceMiles !== undefined
+      ) {
+        if (json.withinRadius) {
+          setRadiusCheck({
+            status: "ok",
+            message: `${json.distanceMiles.toFixed(1)} miles from ${
+              selectedLoc.name
+            } (within ${json.maxMiles}-mile delivery zone)`,
+          });
+        } else {
+          setRadiusCheck({
+            status: "out",
+            message: `${json.distanceMiles.toFixed(
+              1
+            )} miles away — outside our ${
+              json.maxMiles
+            }-mile delivery zone. Switch to Pickup or a closer store.`,
+          });
+        }
+      } else {
+        setRadiusCheck({
+          status: "idle",
+          message: `We deliver within ${
+            orderConfig.deliveryRadiusMiles ?? 5
+          } miles of ${selectedLoc.name}.`,
+        });
+      }
+    } catch {
+      setRadiusCheck({ status: "idle", message: "" });
+    }
+  };
 
   const openModal = (item: CateringMenuItem) => {
     setModalItem(item);
@@ -221,12 +305,12 @@ export function CateringOrderBuilder({
       );
       return;
     }
-    const leadMs = (orderConfig.leadTimeHours || 3) * 3600 * 1000;
+    const leadMs = requiredLeadHours * 3600 * 1000;
     if (Date.parse(scheduledFor) < Date.now() + leadMs - 120_000) {
       setErrorMsg(
-        `Please schedule at least ${
-          orderConfig.leadTimeHours || 3
-        } hours in advance.`
+        `${
+          serviceType === "delivery" ? "Delivery" : "Pickup"
+        } requires at least ${requiredLeadHours} hours advance notice.`
       );
       return;
     }
@@ -287,7 +371,9 @@ export function CateringOrderBuilder({
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#8B1E1E]/25 bg-[#FAF3E3] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#8B1E1E]">
               <Clock className="h-3.5 w-3.5" />
-              Minimum {orderConfig.leadTimeHours || 3}-Hour Advance Notice Required
+              {minRequired > 0 ? `$${minRequired.toFixed(0)} Minimum · ` : ""}
+              {orderConfig.leadTimeHours || 3}-Hr Delivery Notice ·{" "}
+              {orderConfig.deliveryRadiusMiles ?? 5}-Mile Zone
             </div>
             <h2 className="mt-3 font-serif-display text-3xl font-semibold text-[#1C1917] sm:text-4xl">
               Order Catering Trays Online
@@ -321,7 +407,7 @@ export function CateringOrderBuilder({
               }`}
             >
               <Truck className="h-3.5 w-3.5" />
-              Delivery (+${orderConfig.deliveryFee.toFixed(2)})
+              Delivery ({deliveryFeeLabel})
             </button>
           </div>
         </div>
@@ -467,7 +553,9 @@ export function CateringOrderBuilder({
             <p className="mt-0.5 text-xs text-[#57534E]">
               {selectedLoc.address}, {selectedLoc.cityState} ·{" "}
               {serviceType === "delivery"
-                ? `Delivery ($${orderConfig.deliveryFee.toFixed(2)})`
+                ? `Delivery (${deliveryFeeLabel}, within ${
+                    orderConfig.deliveryRadiusMiles ?? 5
+                  } mi)`
                 : "Store Pickup"}
             </p>
 
@@ -572,8 +660,8 @@ export function CateringOrderBuilder({
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#1C1917]">
                   {serviceType === "delivery"
-                    ? "Delivery Date & Time (3+ hrs notice) *"
-                    : "Pickup Date & Time (3+ hrs notice) *"}
+                    ? `Delivery Date & Time (${requiredLeadHours}+ hrs notice) *`
+                    : `Pickup Date & Time (${requiredLeadHours}+ hrs notice) *`}
                 </label>
                 <input
                   type="datetime-local"
@@ -586,14 +674,41 @@ export function CateringOrderBuilder({
 
               {serviceType === "delivery" && (
                 <>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Manhattan Delivery Street Address *"
-                    value={deliveryAddress}
-                    onChange={(e) => setDeliveryAddress(e.target.value)}
-                    className="w-full rounded-lg border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-xs"
-                  />
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      required
+                      placeholder={`Manhattan Delivery Address (within ${
+                        orderConfig.deliveryRadiusMiles ?? 5
+                      } mi) *`}
+                      value={deliveryAddress}
+                      onChange={(e) => {
+                        setDeliveryAddress(e.target.value);
+                        setRadiusCheck({ status: "idle", message: "" });
+                      }}
+                      className="min-w-0 flex-1 rounded-lg border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={verifyAddressDistance}
+                      className="shrink-0 rounded-lg border border-[#D8CFC0] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#1C1917] hover:border-[#8B1E1E]"
+                    >
+                      Check Zone
+                    </button>
+                  </div>
+                  {radiusCheck.message && (
+                    <p
+                      className={`text-[11px] font-medium ${
+                        radiusCheck.status === "out"
+                          ? "text-[#8B1E1E]"
+                          : radiusCheck.status === "ok"
+                          ? "text-[#2F6B48]"
+                          : "text-[#57534E]"
+                      }`}
+                    >
+                      {radiusCheck.message}
+                    </p>
+                  )}
                   <input
                     type="text"
                     placeholder="Building / Suite / Delivery instructions"
@@ -641,38 +756,44 @@ export function CateringOrderBuilder({
               </div>
 
               {/* Tip Selector */}
-              <div className="pt-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
-                  Staff Tip
-                </p>
-                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                  {(["10", "15", "20", "custom"] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setTipMode(mode)}
-                      className={`rounded-md border py-1.5 text-xs font-semibold ${
-                        tipMode === mode
-                          ? "border-[#8B1E1E] bg-[#FAF3E3] text-[#8B1E1E]"
-                          : "border-[#E4DBCD] bg-white text-[#44403C]"
-                      }`}
-                    >
-                      {mode === "custom" ? "Custom" : `${mode}%`}
-                    </button>
-                  ))}
+              {orderConfig.enableTipping !== false && (
+                <div className="pt-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
+                    Optional Staff Tip
+                  </p>
+                  <div className="mt-1.5 grid grid-cols-5 gap-1">
+                    {(["10", "15", "20", "custom", "0"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setTipMode(mode)}
+                        className={`rounded-md border py-1.5 text-[11px] font-semibold ${
+                          tipMode === mode
+                            ? "border-[#8B1E1E] bg-[#FAF3E3] text-[#8B1E1E]"
+                            : "border-[#E4DBCD] bg-white text-[#44403C]"
+                        }`}
+                      >
+                        {mode === "custom"
+                          ? "Custom"
+                          : mode === "0"
+                          ? "No Tip"
+                          : `${mode}%`}
+                      </button>
+                    ))}
+                  </div>
+                  {tipMode === "custom" && (
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={customTip}
+                      onChange={(e) => setCustomTip(e.target.value)}
+                      placeholder="Custom tip ($)"
+                      className="mt-2 w-full rounded-lg border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-1.5 text-xs"
+                    />
+                  )}
                 </div>
-                {tipMode === "custom" && (
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={customTip}
-                    onChange={(e) => setCustomTip(e.target.value)}
-                    placeholder="Custom tip ($)"
-                    className="mt-2 w-full rounded-lg border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-1.5 text-xs"
-                  />
-                )}
-              </div>
+              )}
 
               {/* Totals Breakdown */}
               <div className="space-y-1.5 border-t border-[#EFE8DC] pt-3 text-xs text-[#44403C]">
@@ -686,19 +807,30 @@ export function CateringOrderBuilder({
                 </div>
                 {serviceType === "delivery" && (
                   <div className="flex justify-between">
-                    <span>Catering Delivery Fee</span>
+                    <span>Catering Delivery Fee ({deliveryFeeLabel})</span>
                     <span>${deliveryFee.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="flex justify-between">
-                  <span>Tip</span>
-                  <span>${tipAmount.toFixed(2)}</span>
-                </div>
+                {orderConfig.enableTipping !== false && (
+                  <div className="flex justify-between">
+                    <span>Tip</span>
+                    <span>${tipAmount.toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-[#EFE8DC] pt-2 text-base font-bold text-[#1C1917]">
                   <span>Total</span>
                   <span className="text-[#8B1E1E]">${total.toFixed(2)}</span>
                 </div>
               </div>
+
+              {minRequired > 0 && subtotal > 0 && subtotal < minRequired && (
+                <p className="rounded-lg border border-[#B88E44]/50 bg-[#FAF3E3] p-2.5 text-xs text-[#7C591A]">
+                  Minimum catering subtotal is{" "}
+                  <strong>${minRequired.toFixed(2)}</strong> — add{" "}
+                  <strong>${(minRequired - subtotal).toFixed(2)}</strong> more
+                  to proceed to checkout.
+                </p>
+              )}
 
               {errorMsg && (
                 <p className="rounded-lg border border-[#8B1E1E]/40 bg-[#FDF2F2] p-2.5 text-xs font-medium text-[#7A1818]">
@@ -708,7 +840,13 @@ export function CateringOrderBuilder({
 
               <button
                 type="submit"
-                disabled={submitting || !stripeEnabledForStore || cart.length === 0}
+                disabled={
+                  submitting ||
+                  !stripeEnabledForStore ||
+                  cart.length === 0 ||
+                  radiusCheck.status === "out" ||
+                  (minRequired > 0 && subtotal < minRequired)
+                }
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#8B1E1E] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#6C1414] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <CreditCard className="h-4 w-4" />
@@ -716,9 +854,12 @@ export function CateringOrderBuilder({
                   ? "Redirecting to Stripe..."
                   : `Checkout with Stripe · $${total.toFixed(2)}`}
               </button>
-              <p className="text-center text-[10px] text-[#78716C]">
+              <p className="text-center text-[10px] leading-relaxed text-[#78716C]">
                 Supports Credit/Debit Card, Apple Pay &amp; Google Pay via
                 Stripe Checkout.
+                {orderConfig.cancellationPolicy
+                  ? ` ${orderConfig.cancellationPolicy}`
+                  : ""}
               </p>
             </form>
           </aside>

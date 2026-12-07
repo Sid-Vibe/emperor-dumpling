@@ -45,26 +45,42 @@ export async function finalizePaidCateringOrder(params: {
     );
     const config = content.catering.orderConfig;
 
-    const recipients = [
-      loc?.email || "",
-      loc?.secondaryEmail || "",
-      config?.notificationEmail2 || "",
-    ].filter(Boolean);
+    const recipients = Array.from(
+      new Set(
+        [
+          config?.notificationEmail1 || "",
+          loc?.email || "",
+          loc?.secondaryEmail || "",
+          config?.notificationEmail2 || "",
+        ].filter(Boolean)
+      )
+    );
 
+    const isPrivateEvent = updated.orderCategory === "private_event";
     const storeAlert = await dispatchNotificationEmail({
       targetEmail: recipients,
       replyTo: updated.customerEmail,
-      subject: `PAID Catering Order ${updated.id} ($${updated.totalAmount.toFixed(
-        2
-      )}) — ${updated.locationName} [${updated.serviceType.toUpperCase()}]`,
+      subject: isPrivateEvent
+        ? `PAID 8th Ave Private Event ${updated.id} ($${updated.totalAmount.toFixed(
+            2
+          )})`
+        : `PAID Catering Order ${updated.id} ($${updated.totalAmount.toFixed(
+            2
+          )}) — ${updated.locationName} [${updated.serviceType.toUpperCase()}]`,
       text: [
-        `PAID CATERING ORDER RECEIVED`,
+        isPrivateEvent
+          ? `PAID 8TH AVE PRIVATE PARTY RESERVATION RECEIVED`
+          : `PAID CATERING ORDER RECEIVED`,
         `Order ID: ${updated.id}`,
         `Store Location: ${updated.locationName}`,
         `Fulfillment: ${updated.serviceType.toUpperCase()}`,
         `Scheduled For: ${updated.scheduledFor}`,
         updated.serviceType === "delivery" && updated.deliveryAddress
-          ? `Delivery Address: ${updated.deliveryAddress}`
+          ? `Delivery Address: ${updated.deliveryAddress}${
+              updated.deliveryDistanceMiles !== undefined
+                ? ` (${updated.deliveryDistanceMiles.toFixed(2)} mi)`
+                : ""
+            }`
           : "",
         updated.deliveryInstructions
           ? `Instructions: ${updated.deliveryInstructions}`
@@ -76,7 +92,7 @@ export async function finalizePaidCateringOrder(params: {
         `Phone: ${updated.customerPhone}`,
         `Email: ${updated.customerEmail}`,
         ``,
-        `Items:`,
+        `Items / Packages:`,
         formatOrderLines(updated),
         ``,
         `Subtotal: $${updated.subtotal.toFixed(2)}`,

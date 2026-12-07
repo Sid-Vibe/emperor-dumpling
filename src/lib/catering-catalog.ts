@@ -3,13 +3,37 @@ import type { CateringMenuItem, CateringOrderConfig } from "./types";
 export const DEFAULT_CATERING_ORDER_CONFIG: CateringOrderConfig = {
   enabled: true,
   leadTimeHours: 3,
-  minOrderAmount: 0,
-  deliveryMinOrder: 0,
+  pickupLeadTimeHours: 2,
+  minOrderAmount: 100,
+  deliveryMinOrder: 100,
+  deliveryFeeType: "percent",
+  deliveryFeePercent: 10,
   deliveryFee: 30,
+  deliveryRadiusMiles: 5,
   taxRatePercent: 8.875,
+  enableTipping: true,
+  notificationEmail1: "8ave@emperor-dumpling.com",
   notificationEmail2: "",
   cancellationPolicy:
-    "Full refund available for cancellations requested at least 2 hours prior to scheduled pickup or delivery time.",
+    "Cancellation and refund policy to be finalized by store management. Contact the storefront directly for order adjustments or refund requests.",
+  privateEventPackages: [
+    {
+      id: "pe-deposit-250",
+      name: "8th Ave 2nd Floor Private Event Deposit",
+      description:
+        "Refundable reservation deposit applied toward your private party food & beverage bill at 688 8th Avenue.",
+      price: 250,
+      isDeposit: true,
+    },
+    {
+      id: "pe-package-1000",
+      name: "8th Ave Private Dining Minimum Package (Up to 30 Guests)",
+      description:
+        "Full 2nd-floor private event reservation with curated Housemade Dumplings, dim sum platters, noodles, and rice trays.",
+      price: 1000,
+      isDeposit: false,
+    },
+  ],
 };
 
 function trayItem(

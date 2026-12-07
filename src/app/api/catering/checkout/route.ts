@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getPublishedContent } from "@/lib/cms-store";
+import { checkNycAddressRadius } from "@/lib/delivery-radius";
 import { createOrSaveCateringOrder } from "@/lib/orders-store";
 import {
   getAllStripeLocationStatuses,
@@ -25,8 +26,9 @@ function roundDollars(n: number): number {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
+      orderCategory?: "catering" | "private_event";
       locationSlug?: string;
-      serviceType?: "pickup" | "delivery";
+      serviceType?: "pickup" | "delivery" | "private_event";
       scheduledFor?: string;
       deliveryAddress?: string;
       deliveryInstructions?: string;
@@ -35,6 +37,10 @@ export async function POST(request: Request) {
       customerEmail?: string;
       customerPhone?: string;
       tipAmount?: number;
+      privatePackageId?: string;
+      guestCount?: string;
+      occasion?: string;
+      eventNotes?: string;
       items?: Array<{
         itemId: string;
         optionLabel?: string;
@@ -47,7 +53,10 @@ export async function POST(request: Request) {
     const config = content.catering.orderConfig;
     const menu = content.catering.cateringMenu || [];
 
-    const locationSlug = (body.locationSlug || "").trim();
+    const isPrivateEvent = body.orderCategory === "private_event";
+    const locationSlug = isPrivateEvent
+      ? "times-square"
+      : (body.locationSlug || "").trim();
     const location = content.locations.find((l) => l.slug === locationSlug);
     if (!location) {
       return NextResponse.json(
@@ -66,8 +75,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const serviceType =
-      body.serviceType === "delivery" ? "delivery" : "pickup";
     const customerName = (body.customerName || "").trim();
     const customerEmail = (body.customerEmail || "").trim();
     const customerPhone = (body.customerPhone || "").trim();
@@ -78,21 +85,19 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Please complete your name, email, phone number, and scheduled pickup/delivery time.",
+            "Please complete your name, email, phone number, and preferred date/time.",
         },
         { status: 400 }
       );
     }
 
-    if (serviceType === "delivery" && !deliveryAddress) {
-      return NextResponse.json(
-        { error: "Please enter a Manhattan delivery street address." },
-        { status: 400 }
-      );
-    }
+    const serviceType: "pickup" | "delivery" | "private_event" = isPrivateEvent
+      ? "private_event"
+      : body.serviceType === "delivery"
+      ? "delivery"
+      : "pickup";
 
-    // Enforce >= 3 hours minimum lead time
-    const leadTimeHours = config?.leadTimeHours ?? 3;
+    // Enforce configured lead time (delivery defaults to 3h, pickup uses pickupLeadTimeHours if set)
     const parsedTime = Date.parse(scheduledFor);
     if (Number.isNaN(parsedTime)) {
       return NextResponse.json(
@@ -100,119 +105,230 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const minAllowedMs = Date.now() + leadTimeHours * 60 * 60 * 1000 - 120_000;
+
+    const requiredHours =
+      serviceType === "delivery"
+        ? config?.leadTimeHours ?? 3
+        : isPrivateEvent
+        ? Math.max(3, config?.leadTimeHours ?? 3)
+        : config?.pickupLeadTimeHours ?? config?.leadTimeHours ?? 2;
+
+    const minAllowedMs = Date.now() + requiredHours * 60 * 60 * 1000 - 120_000;
     if (parsedTime < minAllowedMs) {
       return NextResponse.json(
         {
-          error: `Catering orders require at least ${leadTimeHours} hours advance notice. Please choose a later time.`,
+          error: `${
+            serviceType === "delivery"
+              ? "Delivery"
+              : isPrivateEvent
+              ? "Private party"
+              : "Pickup"
+          } requires at least ${requiredHours} hours advance notice. Please select a later time.`,
         },
         { status: 400 }
       );
     }
 
-    const requestedItems = Array.isArray(body.items) ? body.items : [];
-    if (requestedItems.length === 0) {
-      return NextResponse.json(
-        { error: "Your catering cart is empty." },
-        { status: 400 }
-      );
-    }
+    let verifiedLines: CateringOrderLineItem[] = [];
+    let subtotal = 0;
+    let deliveryFee = 0;
+    let taxAmount = 0;
+    let tipAmount = 0;
+    let deliveryDistanceMiles: number | undefined;
 
-    // Strictly recompute every price from server-side published catalog
-    const verifiedLines: CateringOrderLineItem[] = [];
-    for (const reqItem of requestedItems) {
-      const catalogItem = menu.find(
-        (m) => m.id === reqItem.itemId && m.visible
-      );
-      const qty = Math.max(1, Math.min(50, Math.floor(Number(reqItem.quantity) || 1)));
-      if (!catalogItem) {
+    if (isPrivateEvent) {
+      const packages = config?.privateEventPackages || [];
+      const pkg = packages.find((p) => p.id === body.privatePackageId);
+      if (!pkg) {
         return NextResponse.json(
-          { error: "One or more selected catering items are unavailable." },
+          { error: "Please select a valid 8th Ave Private Party package or deposit." },
           { status: 400 }
         );
       }
 
-      const matchedOption =
-        catalogItem.options.find((o) => o.label === reqItem.optionLabel) ||
-        catalogItem.options[0] || {
-          label: "Catering Tray",
-          priceDelta: 0,
-        };
+      const detailParts = [
+        body.occasion ? `Occasion: ${body.occasion}` : "",
+        body.guestCount ? `Guests: ${body.guestCount}` : "",
+        body.eventNotes?.trim() || "",
+      ].filter(Boolean);
 
-      const unitPrice = roundDollars(
-        catalogItem.basePrice + matchedOption.priceDelta
-      );
-      const lineTotal = roundDollars(unitPrice * qty);
-
-      verifiedLines.push({
-        itemId: catalogItem.id,
-        name: catalogItem.name,
-        optionLabel: matchedOption.label,
-        unitPrice,
-        quantity: qty,
-        ...(reqItem.specialRequest?.trim()
-          ? { specialRequest: reqItem.specialRequest.trim().slice(0, 300) }
-          : {}),
-        lineTotal,
-      });
-    }
-
-    const subtotal = roundDollars(
-      verifiedLines.reduce((acc, l) => acc + l.lineTotal, 0)
-    );
-
-    const minOrder = config?.minOrderAmount ?? 0;
-    if (minOrder > 0 && subtotal < minOrder) {
-      return NextResponse.json(
+      verifiedLines = [
         {
-          error: `Minimum catering subtotal is $${minOrder.toFixed(2)}.`,
+          itemId: pkg.id,
+          name: pkg.name,
+          optionLabel: pkg.isDeposit
+            ? "Reservation Deposit (688 8th Ave 2nd Floor)"
+            : "Private Party Package (688 8th Ave 2nd Floor)",
+          unitPrice: roundDollars(pkg.price),
+          quantity: 1,
+          ...(detailParts.length > 0
+            ? { specialRequest: detailParts.join(" · ").slice(0, 300) }
+            : {}),
+          lineTotal: roundDollars(pkg.price),
         },
-        { status: 400 }
+      ];
+      subtotal = roundDollars(pkg.price);
+      const taxRate = (config?.taxRatePercent ?? 8.875) / 100;
+      taxAmount = pkg.isDeposit ? 0 : roundDollars(subtotal * taxRate);
+      tipAmount = 0;
+    } else {
+      if (serviceType === "delivery") {
+        if (!deliveryAddress) {
+          return NextResponse.json(
+            { error: "Please enter a Manhattan delivery street address." },
+            { status: 400 }
+          );
+        }
+        const maxMiles = config?.deliveryRadiusMiles ?? 5;
+        const radiusCheck = await checkNycAddressRadius({
+          address: deliveryAddress,
+          storeLat: location.coordinates.lat,
+          storeLng: location.coordinates.lng,
+          maxMiles,
+        });
+        if (radiusCheck.distanceMiles !== null) {
+          deliveryDistanceMiles = radiusCheck.distanceMiles;
+        }
+        if (radiusCheck.checked && !radiusCheck.withinRadius) {
+          return NextResponse.json(
+            {
+              error: `That delivery address is ${radiusCheck.distanceMiles?.toFixed(
+                1
+              )} miles from ${location.name}, outside our ${maxMiles}-mile delivery zone. Please select Store Pickup or a closer location.`,
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      const requestedItems = Array.isArray(body.items) ? body.items : [];
+      if (requestedItems.length === 0) {
+        return NextResponse.json(
+          { error: "Your catering cart is empty." },
+          { status: 400 }
+        );
+      }
+
+      for (const reqItem of requestedItems) {
+        const catalogItem = menu.find(
+          (m) => m.id === reqItem.itemId && m.visible
+        );
+        const qty = Math.max(
+          1,
+          Math.min(50, Math.floor(Number(reqItem.quantity) || 1))
+        );
+        if (!catalogItem) {
+          return NextResponse.json(
+            { error: "One or more selected catering items are unavailable." },
+            { status: 400 }
+          );
+        }
+
+        const matchedOption =
+          catalogItem.options.find((o) => o.label === reqItem.optionLabel) ||
+          catalogItem.options[0] || {
+            label: "Catering Tray",
+            priceDelta: 0,
+          };
+
+        const unitPrice = roundDollars(
+          catalogItem.basePrice + matchedOption.priceDelta
+        );
+        const lineTotal = roundDollars(unitPrice * qty);
+
+        verifiedLines.push({
+          itemId: catalogItem.id,
+          name: catalogItem.name,
+          optionLabel: matchedOption.label,
+          unitPrice,
+          quantity: qty,
+          ...(reqItem.specialRequest?.trim()
+            ? { specialRequest: reqItem.specialRequest.trim().slice(0, 300) }
+            : {}),
+          lineTotal,
+        });
+      }
+
+      subtotal = roundDollars(
+        verifiedLines.reduce((acc, l) => acc + l.lineTotal, 0)
       );
+
+      const minOrder = config?.minOrderAmount ?? 100;
+      if (minOrder > 0 && subtotal < minOrder) {
+        return NextResponse.json(
+          {
+            error: `Minimum catering order subtotal is $${minOrder.toFixed(
+              2
+            )}.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const deliveryMinOrder = config?.deliveryMinOrder ?? 0;
+      if (
+        serviceType === "delivery" &&
+        deliveryMinOrder > 0 &&
+        subtotal < deliveryMinOrder
+      ) {
+        return NextResponse.json(
+          {
+            error: `Minimum subtotal for catering delivery is $${deliveryMinOrder.toFixed(
+              2
+            )}.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      if (serviceType === "delivery") {
+        deliveryFee =
+          config?.deliveryFeeType === "flat"
+            ? roundDollars(config?.deliveryFee ?? 30)
+            : roundDollars(
+                subtotal * ((config?.deliveryFeePercent ?? 10) / 100)
+              );
+      }
+      const taxRate = (config?.taxRatePercent ?? 8.875) / 100;
+      taxAmount = roundDollars(subtotal * taxRate);
+      tipAmount =
+        config?.enableTipping === false
+          ? 0
+          : roundDollars(Math.max(0, Math.min(5000, Number(body.tipAmount) || 0)));
     }
 
-    const deliveryMinOrder = config?.deliveryMinOrder ?? 0;
-    if (
-      serviceType === "delivery" &&
-      deliveryMinOrder > 0 &&
-      subtotal < deliveryMinOrder
-    ) {
-      return NextResponse.json(
-        {
-          error: `Minimum subtotal for catering delivery is $${deliveryMinOrder.toFixed(
-            2
-          )}.`,
-        },
-        { status: 400 }
-      );
-    }
-
-    const deliveryFee =
-      serviceType === "delivery" ? roundDollars(config?.deliveryFee ?? 30) : 0;
-    const taxRate = (config?.taxRatePercent ?? 8.875) / 100;
-    const taxAmount = roundDollars(subtotal * taxRate);
-    const tipAmount = roundDollars(
-      Math.max(0, Math.min(5000, Number(body.tipAmount) || 0))
-    );
     const totalAmount = roundDollars(
       subtotal + taxAmount + deliveryFee + tipAmount
     );
 
     const shortCode = crypto.randomBytes(3).toString("hex").toUpperCase();
-    const orderId = `ED-${location.slug === "times-square" ? "8AVE" : location.slug.slice(0, 4).toUpperCase()}-${shortCode}`;
+    const prefix = isPrivateEvent
+      ? "ED-PE"
+      : location.slug === "times-square"
+      ? "ED-8AVE"
+      : `ED-${location.slug.slice(0, 4).toUpperCase()}`;
+    const orderId = `${prefix}-${shortCode}`;
     const nowIso = new Date().toISOString();
 
     const order: CateringOrder = {
       id: orderId,
       createdAt: nowIso,
       updatedAt: nowIso,
+      orderCategory: isPrivateEvent ? "private_event" : "catering",
       locationSlug: location.slug,
       locationName: `${location.name} (${location.address})`,
       serviceType,
       scheduledFor,
       ...(deliveryAddress ? { deliveryAddress } : {}),
+      ...(deliveryDistanceMiles !== undefined
+        ? { deliveryDistanceMiles }
+        : {}),
       ...(body.deliveryInstructions?.trim()
-        ? { deliveryInstructions: body.deliveryInstructions.trim().slice(0, 400) }
+        ? {
+            deliveryInstructions: body.deliveryInstructions
+              .trim()
+              .slice(0, 400),
+          }
         : {}),
       customerName,
       ...(body.companyName?.trim()
@@ -270,7 +386,10 @@ export async function POST(request: Request) {
         price_data: {
           currency: "usd",
           product_data: {
-            name: `Manhattan Catering Delivery Fee`,
+            name:
+              config?.deliveryFeeType === "flat"
+                ? "Manhattan Catering Delivery Fee"
+                : `Catering Delivery Fee (${config?.deliveryFeePercent ?? 10}%)`,
           },
           unit_amount: roundCents(deliveryFee),
         },
@@ -297,6 +416,7 @@ export async function POST(request: Request) {
       line_items: lineItems,
       metadata: {
         orderId: order.id,
+        orderCategory: order.orderCategory || "catering",
         locationSlug: location.slug,
         serviceType,
         scheduledFor,
@@ -310,7 +430,9 @@ export async function POST(request: Request) {
       success_url: `${origin}/catering/success?orderId=${encodeURIComponent(
         order.id
       )}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/catering?canceled=1#catering-menu`,
+      cancel_url: isPrivateEvent
+        ? `${origin}/catering?canceled=1#private-party-form`
+        : `${origin}/catering?canceled=1#catering-menu`,
     });
 
     await createOrSaveCateringOrder({

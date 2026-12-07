@@ -139,15 +139,30 @@ export interface CateringMenuItem {
   sortOrder: number;
 }
 
+export interface PrivateEventPackage {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  isDeposit: boolean;
+}
+
 export interface CateringOrderConfig {
   enabled: boolean;
   leadTimeHours: number;
+  pickupLeadTimeHours?: number;
   minOrderAmount: number;
   deliveryMinOrder: number;
+  deliveryFeeType?: "percent" | "flat";
+  deliveryFeePercent?: number;
   deliveryFee: number;
+  deliveryRadiusMiles?: number;
   taxRatePercent: number;
+  enableTipping?: boolean;
+  notificationEmail1?: string;
   notificationEmail2: string;
   cancellationPolicy: string;
+  privateEventPackages?: PrivateEventPackage[];
 }
 
 export interface CateringSettings {
@@ -184,6 +199,7 @@ export type CateringOrderStatus =
   | "paid"
   | "accepted"
   | "completed"
+  | "partially_refunded"
   | "refunded"
   | "cancelled"
   | "failed";
@@ -192,12 +208,14 @@ export interface CateringOrder {
   id: string;
   createdAt: string;
   updatedAt: string;
+  orderCategory?: "catering" | "private_event";
   locationSlug: string;
   locationName: string;
-  serviceType: "pickup" | "delivery";
+  serviceType: "pickup" | "delivery" | "private_event";
   scheduledFor: string;
   deliveryAddress?: string;
   deliveryInstructions?: string;
+  deliveryDistanceMiles?: number;
   customerName: string;
   companyName?: string;
   customerEmail: string;
@@ -208,6 +226,7 @@ export interface CateringOrder {
   deliveryFee: number;
   tipAmount: number;
   totalAmount: number;
+  refundedAmount?: number;
   status: CateringOrderStatus;
   stripeAccountKey: string;
   stripeSessionId?: string;

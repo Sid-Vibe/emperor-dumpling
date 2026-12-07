@@ -21,7 +21,15 @@ function withCateringDefaults(content: SiteContent): SiteContent {
     ...content,
     catering: {
       ...content.catering,
-      orderConfig: content.catering.orderConfig || DEFAULT_CATERING_ORDER_CONFIG,
+      orderConfig: {
+        ...DEFAULT_CATERING_ORDER_CONFIG,
+        ...(content.catering.orderConfig || {}),
+        privateEventPackages:
+          content.catering.orderConfig?.privateEventPackages &&
+          content.catering.orderConfig.privateEventPackages.length > 0
+            ? content.catering.orderConfig.privateEventPackages
+            : DEFAULT_CATERING_ORDER_CONFIG.privateEventPackages,
+      },
       cateringMenu:
         content.catering.cateringMenu && content.catering.cateringMenu.length > 0
           ? content.catering.cateringMenu

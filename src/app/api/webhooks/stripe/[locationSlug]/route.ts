@@ -99,7 +99,15 @@ export async function POST(
       if (paymentIntentId) {
         const existing = await getCateringOrderByPaymentIntent(paymentIntentId);
         if (existing) {
-          await updateCateringOrderStatus(existing.id, "refunded");
+          const refundedDollars =
+            Math.round(((charge.amount_refunded || 0) / 100) * 100) / 100;
+          const isPartial =
+            refundedDollars > 0 && refundedDollars < existing.totalAmount - 0.01;
+          await updateCateringOrderStatus(
+            existing.id,
+            isPartial ? "partially_refunded" : "refunded",
+            { refundedAmount: refundedDollars || existing.totalAmount }
+          );
         }
       }
     }

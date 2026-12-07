@@ -56,6 +56,7 @@ export async function POST(request: Request) {
   const body = (await request.json()) as {
     action?: "refund" | "sync";
     orderId?: string;
+    refundAmount?: number;
   };
 
   if (body.action === "refund" && body.orderId) {
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     }
     if (order.status === "refunded") {
       return NextResponse.json(
-        { error: "This order has already been refunded." },
+        { error: "This order has already been fully refunded." },
         { status: 400 }
       );
     }
@@ -83,25 +84,65 @@ export async function POST(request: Request) {
       );
     }
 
+    const alreadyRefunded = order.refundedAmount || 0;
+    const remaining =
+      Math.round((order.totalAmount - alreadyRefunded) * 100) / 100;
+    if (remaining <= 0) {
+      return NextResponse.json(
+        { error: "Nothing remaining to refund." },
+        { status: 400 }
+      );
+    }
+
+    const requestedRefund =
+      body.refundAmount !== undefined && body.refundAmount > 0
+        ? Math.round(body.refundAmount * 100) / 100
+        : remaining;
+
+    if (requestedRefund <= 0 || requestedRefund > remaining + 0.01) {
+      return NextResponse.json(
+        {
+          error: `Refund amount must be between $0.01 and $${remaining.toFixed(
+            2
+          )}.`,
+        },
+        { status: 400 }
+      );
+    }
+
     await binding.stripe.refunds.create({
       payment_intent: order.stripePaymentIntentId,
+      amount: Math.round(requestedRefund * 100),
     });
-    const updated = await updateCateringOrderStatus(order.id, "refunded");
+
+    const totalRefunded =
+      Math.round((alreadyRefunded + requestedRefund) * 100) / 100;
+    const isFull = totalRefunded >= order.totalAmount - 0.01;
+    const updated = await updateCateringOrderStatus(
+      order.id,
+      isFull ? "refunded" : "partially_refunded",
+      { refundedAmount: totalRefunded }
+    );
 
     await sendDirectEmail({
       to: [order.customerEmail],
-      subject: `Emperor Dumpling Catering Refund Confirmation — ${order.id}`,
+      subject: `Emperor Dumpling Catering ${
+        isFull ? "Refund" : "Partial Refund"
+      } Confirmation — ${order.id}`,
       text: [
         `Hello ${order.customerName},`,
         ``,
-        `Your catering order ${order.id} ($${order.totalAmount.toFixed(
+        `A ${isFull ? "full" : "partial"} refund of $${requestedRefund.toFixed(
           2
-        )}) for ${order.locationName} has been cancelled and fully refunded to your original payment method.`,
+        )} has been issued for your catering order ${order.id} (Original Total: $${order.totalAmount.toFixed(
+          2
+        )}) at ${order.locationName}.`,
+        `Total refunded to date: $${totalRefunded.toFixed(2)}.`,
         `Please allow 5–10 business days for the credit to appear on your bank statement.`,
       ].join("\n"),
     });
 
-    return NextResponse.json({ ok: true, order: updated });
+    return NextResponse.json({ ok: true, order: updated, refundedAmount: requestedRefund });
   }
 
   if (body.action === "sync") {
