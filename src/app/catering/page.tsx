@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Building2, MapPin, Users } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
+import { getAllStripeLocationStatuses } from "@/lib/stripe-config";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
+import { CateringOrderBuilder } from "@/components/CateringOrderBuilder";
 import { CateringInquiryForm } from "@/components/CateringInquiryForm";
 import { PrivateEventInquiryForm } from "@/components/PrivateEventInquiryForm";
 
@@ -74,6 +76,8 @@ export default async function CateringPage({
   const { content, isDraftPreview } = await getActiveSiteContent(params);
   const defaultLoc =
     typeof params.location === "string" ? params.location : undefined;
+  const canceled = params.canceled === "1";
+  const stripeStatuses = getAllStripeLocationStatuses();
 
   return (
     <PublicShell content={content} isDraftPreview={isDraftPreview}>
@@ -116,10 +120,10 @@ export default async function CateringPage({
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href="#inquiry-form"
+                href="#catering-menu"
                 className="focus-ring inline-flex items-center rounded-lg bg-[#A31B1B] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#821313]"
               >
-                Request Tray Catering
+                Order Catering Online
               </a>
               <a
                 href="#private-party-form"
@@ -192,6 +196,18 @@ export default async function CateringPage({
           </div>
         </div>
       </section>
+
+      {/* Online Catering Tray Ordering & Multi-LLC Stripe Checkout */}
+      {content.catering.cateringMenu && content.catering.orderConfig && (
+        <CateringOrderBuilder
+          locations={content.locations}
+          cateringMenu={content.catering.cateringMenu}
+          orderConfig={content.catering.orderConfig}
+          stripeStatuses={stripeStatuses}
+          defaultLocationSlug={defaultLoc}
+          canceled={canceled}
+        />
+      )}
 
       {/* Exclusive 8th Ave Private Events Space Showcase */}
       <section

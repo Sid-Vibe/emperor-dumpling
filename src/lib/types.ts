@@ -22,7 +22,8 @@ export interface LocationData {
   cityState: string;
   zipCode: string; // Optional until confirmed
   phone: string; // Editable placeholder when empty
-  email: string; // Editable placeholder when empty
+  email: string; // Primary notification email
+  secondaryEmail?: string; // Optional 2nd catering notification email
   hours: string; // Editable placeholder when empty
   holidayHours: string;
   orderingUrl: string;
@@ -120,6 +121,35 @@ export interface SocialChannels {
   sectionSubtitle: string;
 }
 
+export interface CateringTrayOption {
+  label: string;
+  priceDelta: number;
+}
+
+export interface CateringMenuItem {
+  id: string;
+  category: string;
+  name: string;
+  zhName?: string;
+  description: string;
+  imageUrl: string;
+  basePrice: number;
+  options: CateringTrayOption[];
+  visible: boolean;
+  sortOrder: number;
+}
+
+export interface CateringOrderConfig {
+  enabled: boolean;
+  leadTimeHours: number;
+  minOrderAmount: number;
+  deliveryMinOrder: number;
+  deliveryFee: number;
+  taxRatePercent: number;
+  notificationEmail2: string;
+  cancellationPolicy: string;
+}
+
 export interface CateringSettings {
   heroTitle: string;
   heroSubtitle: string;
@@ -133,8 +163,58 @@ export interface CateringSettings {
     description: string;
   }>;
   packageNote: string;
+  orderConfig?: CateringOrderConfig;
+  cateringMenu?: CateringMenuItem[];
   seoTitle: string;
   seoDescription: string;
+}
+
+export interface CateringOrderLineItem {
+  itemId: string;
+  name: string;
+  optionLabel: string;
+  unitPrice: number;
+  quantity: number;
+  specialRequest?: string;
+  lineTotal: number;
+}
+
+export type CateringOrderStatus =
+  | "pending_payment"
+  | "paid"
+  | "accepted"
+  | "completed"
+  | "refunded"
+  | "cancelled"
+  | "failed";
+
+export interface CateringOrder {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  locationSlug: string;
+  locationName: string;
+  serviceType: "pickup" | "delivery";
+  scheduledFor: string;
+  deliveryAddress?: string;
+  deliveryInstructions?: string;
+  customerName: string;
+  companyName?: string;
+  customerEmail: string;
+  customerPhone: string;
+  items: CateringOrderLineItem[];
+  subtotal: number;
+  taxAmount: number;
+  deliveryFee: number;
+  tipAmount: number;
+  totalAmount: number;
+  status: CateringOrderStatus;
+  stripeAccountKey: string;
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string;
+  stripeReceiptUrl?: string;
+  notificationsSent: boolean;
+  notificationLog?: string;
 }
 
 export interface HomepageContent {

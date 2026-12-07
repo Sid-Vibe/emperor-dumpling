@@ -2,6 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { INITIAL_SITE_CONTENT } from "./default-content";
+import {
+  DEFAULT_CATERING_ORDER_CONFIG,
+  INITIAL_CATERING_MENU_ITEMS,
+} from "./catering-catalog";
 import type {
   CateringInquiry,
   ContactInquiry,
@@ -11,6 +15,20 @@ import type {
   RevisionSnapshot,
   SiteContent,
 } from "./types";
+
+function withCateringDefaults(content: SiteContent): SiteContent {
+  return {
+    ...content,
+    catering: {
+      ...content.catering,
+      orderConfig: content.catering.orderConfig || DEFAULT_CATERING_ORDER_CONFIG,
+      cateringMenu:
+        content.catering.cateringMenu && content.catering.cateringMenu.length > 0
+          ? content.catering.cateringMenu
+          : INITIAL_CATERING_MENU_ITEMS,
+    },
+  };
+}
 
 function getDataDir(): string {
   if (process.env.DATA_DIR) {
@@ -85,7 +103,7 @@ export async function ensureSeeded(): Promise<void> {
 export async function getPublishedContent(): Promise<SiteContent> {
   await ensureSeeded();
   const p = getPaths();
-  return (
+  return withCateringDefaults(
     (await readJsonFile<SiteContent>(p.publishedPath)) ?? INITIAL_SITE_CONTENT
   );
 }
@@ -93,7 +111,9 @@ export async function getPublishedContent(): Promise<SiteContent> {
 export async function getDraftContent(): Promise<SiteContent> {
   await ensureSeeded();
   const p = getPaths();
-  return (await readJsonFile<SiteContent>(p.draftPath)) ?? INITIAL_SITE_CONTENT;
+  return withCateringDefaults(
+    (await readJsonFile<SiteContent>(p.draftPath)) ?? INITIAL_SITE_CONTENT
+  );
 }
 
 export async function saveDraftContent(

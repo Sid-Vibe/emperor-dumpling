@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
+  CreditCard,
   Download,
   ExternalLink,
   Eye,
@@ -41,6 +42,7 @@ import type {
 import { computeReadinessChecklist } from "@/lib/utils";
 import { ImagePickerField } from "./ImagePickerField";
 import { CustomersCrmTab } from "./CustomersCrmTab";
+import { CateringOrdersTab } from "./CateringOrdersTab";
 
 type TabId =
   | "overview"
@@ -49,6 +51,7 @@ type TabId =
   | "menu"
   | "promotions"
   | "catering-social"
+  | "catering-orders"
   | "media"
   | "inquiries"
   | "customers"
@@ -465,6 +468,11 @@ export function AdminDashboardClient({
       id: "catering-social",
       label: "Catering, Social & Reviews",
       icon: <Send className="h-4 w-4" />,
+    },
+    {
+      id: "catering-orders",
+      label: "Stripe Orders",
+      icon: <CreditCard className="h-4 w-4" />,
     },
     {
       id: "media",
@@ -1122,6 +1130,27 @@ export function AdminDashboardClient({
                         }))
                       }
                       placeholder="store@emperor-dumpling.com"
+                      className="mt-1 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider">
+                      2nd Catering Notification Email
+                    </label>
+                    <input
+                      type="email"
+                      value={activeLocation.secondaryEmail || ""}
+                      onChange={(e) =>
+                        updateDraft((d) => ({
+                          ...d,
+                          locations: d.locations.map((l) =>
+                            l.slug === activeLocation.slug
+                              ? { ...l, secondaryEmail: e.target.value }
+                              : l
+                          ),
+                        }))
+                      }
+                      placeholder="owner-or-manager@emperor-dumpling.com"
                       className="mt-1 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
                     />
                   </div>
@@ -2527,6 +2556,11 @@ export function AdminDashboardClient({
                 )}
               </div>
             </div>
+          )}
+
+          {/* TAB: STRIPE CATERING ORDERS & CONFIG */}
+          {activeTab === "catering-orders" && (
+            <CateringOrdersTab draft={draft} updateDraft={updateDraft} />
           )}
 
           {/* TAB: CUSTOMERS CRM (CSV) */}

@@ -6,7 +6,6 @@ export function isSpamSubmission(body: {
   if ((body.website && body.website.trim()) || (body._hp && body._hp.trim())) {
     return true;
   }
-  // Reject instant automated submissions (< 1.2s from form mount) when timestamp provided
   if (
     typeof body.submittedAt === "number" &&
     body.submittedAt > 0 &&
@@ -17,25 +16,19 @@ export function isSpamSubmission(body: {
   return false;
 }
 
-export async function dispatchNotificationEmail(params: {
-  targetEmail?: string;
-  replyTo: string;
+export async function sendDirectEmail(params: {
+  to: string[];
+  replyTo?: string;
   subject: string;
   text: string;
-  inboxLabel: string;
-}): Promise<{ emailDispatched: boolean; emailStatusNote: string }> {
+}): Promise<{ ok: boolean; error?: string }> {
   const resendKey = process.env.RESEND_API_KEY?.trim();
-  const recipient =
-    params.targetEmail?.trim() ||
-    process.env.CATERING_NOTIFICATION_EMAIL?.trim();
-
-  if (!resendKey || !recipient) {
-    return {
-      emailDispatched: false,
-      emailStatusNote: `Saved in ${params.inboxLabel}. Email forwarding is not active until RESEND_API_KEY and CATERING_NOTIFICATION_EMAIL are configured.`,
-    };
+  const recipients = Array.from(
+    new Set(params.to.map((e) => e.trim()).filter((e) => e.includes("@")))
+  );
+  if (!resendKey || recipients.length === 0) {
+    return { ok: false, error: "Resend not configured" };
   }
-
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -47,28 +40,64 @@ export async function dispatchNotificationEmail(params: {
         from:
           process.env.RESEND_FROM_EMAIL ||
           "Emperor Dumpling <onboarding@resend.dev>",
-        to: [recipient],
-        reply_to: params.replyTo,
+        to: recipients,
+        ...(params.replyTo ? { reply_to: params.replyTo } : {}),
         subject: params.subject,
         text: params.text,
       }),
     });
-
-    if (res.ok) {
-      return {
-        emailDispatched: true,
-        emailStatusNote: `Saved in ${params.inboxLabel} and emailed to ${recipient}.`,
-      };
-    }
-
-    return {
-      emailDispatched: false,
-      emailStatusNote: `Saved in ${params.inboxLabel}, but email dispatch failed. Check RESEND_API_KEY / sender domain.`,
-    };
+    return res.ok ? { ok: true } : { ok: false, error: `HTTP ${res.status}` };
   } catch {
+    return { ok: false, error: "Network error" };
+  }
+}
+
+export async function dispatchNotificationEmail(params: {
+  targetEmail?: string | string[];
+  replyTo?: string;
+  subject: string;
+  text: string;
+  inboxLabel: string;
+}): Promise<{ emailDispatched: boolean; emailStatusNote: string }> {
+  const rawTargets = Array.isArray(params.targetEmail)
+    ? params.targetEmail
+    : [params.targetEmail || ""];
+
+  const recipients = Array.from(
+    new Set(
+      [
+        ...rawTargets.map((s) => s.trim()),
+        process.env.CATERING_NOTIFICATION_EMAIL?.trim() || "",
+        process.env.CATERING_NOTIFICATION_EMAIL_2?.trim() || "",
+      ].filter((e) => e.includes("@"))
+    )
+  );
+
+  if (!process.env.RESEND_API_KEY?.trim() || recipients.length === 0) {
     return {
       emailDispatched: false,
-      emailStatusNote: `Saved in ${params.inboxLabel}, but email dispatch encountered a network error.`,
+      emailStatusNote: `Saved in ${params.inboxLabel}. Email forwarding requires RESEND_API_KEY and recipient email(s).`,
     };
   }
+
+  const sent = await sendDirectEmail({
+    to: recipients,
+    replyTo: params.replyTo,
+    subject: params.subject,
+    text: params.text,
+  });
+
+  if (sent.ok) {
+    return {
+      emailDispatched: true,
+      emailStatusNote: `Saved in ${params.inboxLabel} and emailed to ${recipients.join(
+        ", "
+      )}.`,
+    };
+  }
+
+  return {
+    emailDispatched: false,
+    emailStatusNote: `Saved in ${params.inboxLabel}, but email dispatch failed. Verify your Resend domain / RESEND_API_KEY.`,
+  };
 }

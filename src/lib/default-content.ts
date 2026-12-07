@@ -1,4 +1,8 @@
 import type { MenuItem, SiteContent } from "./types";
+import {
+  DEFAULT_CATERING_ORDER_CONFIG,
+  INITIAL_CATERING_MENU_ITEMS,
+} from "./catering-catalog";
 
 function photoItem(
   id: string,
@@ -29,7 +33,7 @@ function photoItem(
 }
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  version: 8,
+  version: 9,
   updatedAt: "2026-12-04T00:00:00.000Z",
   settings: {
     brandName: "Emperor Dumpling",
@@ -195,6 +199,8 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     ],
     packageNote:
       "Tray catering is available from all five Manhattan locations. Private room bookings are hosted exclusively at 688 8th Avenue.",
+    orderConfig: DEFAULT_CATERING_ORDER_CONFIG,
+    cateringMenu: INITIAL_CATERING_MENU_ITEMS,
     seoTitle:
       "Chinese Catering Manhattan NYC | Corporate Lunches & Events | Emperor Dumpling",
     seoDescription:
