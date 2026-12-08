@@ -465,7 +465,7 @@ export default async function HomePage({
                         </span>
                         {loc.hours.trim()
                           ? loc.hours
-                          : "Pending confirmation (editable in Admin)"}
+                          : "Daily 10:30 AM – 10:00 PM"}
                       </p>
                       <p>
                         <span className="font-semibold text-[#1C1917]">

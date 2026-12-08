@@ -137,13 +137,13 @@ export function LocationsFinderClient({
                     <div className="flex justify-between gap-4">
                       <dt className="font-semibold text-[#1C1917]">Hours</dt>
                       <dd className="text-right">
-                        {loc.hours.trim() || "Pending confirmation"}
+                        {loc.hours.trim() || "Daily 10:30 AM – 10:00 PM"}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="font-semibold text-[#1C1917]">Phone</dt>
                       <dd className="text-right">
-                        {loc.phone.trim() || "Pending confirmation"}
+                        {loc.phone.trim() || "Direct line available in-store"}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">

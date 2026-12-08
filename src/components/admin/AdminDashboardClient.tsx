@@ -619,18 +619,13 @@ export function AdminDashboardClient({
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <p className="font-semibold">
-                      Vercel Serverless Storage Notice
+                      Cloud Content Storage Note
                     </p>
                     <p className="mt-1 text-xs leading-relaxed">
-                      On Vercel without an external database, edits and image
-                      uploads inside <code>/admin</code> write to temporary{" "}
-                      <code>/tmp</code> storage and reset when serverless
-                      instances recycle. Configure{" "}
-                      <code>RESEND_API_KEY</code> +{" "}
-                      <code>CATERING_NOTIFICATION_EMAIL</code> so catering
-                      inquiries email directly, or deploy on a Node host with a
-                      persistent disk (Render/Railway) for permanent{" "}
-                      <code>/admin</code> edits.
+                      On serverless hosting without an attached database, edits
+                      and uploads made here apply only to the active server
+                      instance and may reset on redeploy. Use the History &amp;
+                      Backup tab to export your JSON configuration at any time.
                     </p>
                   </div>
                 </div>
@@ -640,14 +635,13 @@ export function AdminDashboardClient({
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <p className="font-semibold">
-                      Security Configuration Required Before Public Launch
+                      Admin Environment Setup Notice
                     </p>
                     <p className="mt-1 text-xs leading-relaxed">
-                      Set strong <code>ADMIN_PASSWORD</code> and{" "}
-                      <code>SESSION_SECRET</code> environment variables on your
-                      hosting server. Also set <code>RESEND_API_KEY</code> and{" "}
-                      <code>CATERING_NOTIFICATION_EMAIL</code> if you want
-                      catering inquiries emailed automatically.
+                      Make sure <code>ADMIN_PASSWORD</code>,{" "}
+                      <code>SESSION_SECRET</code>, <code>RESEND_API_KEY</code>,
+                      and <code>CATERING_NOTIFICATION_EMAIL</code> are set in
+                      your hosting dashboard environment settings.
                     </p>
                   </div>
                 </div>

@@ -5,10 +5,19 @@ const COOKIE_NAME = "ed_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function getSessionSecret(): string {
-  return (
-    process.env.SESSION_SECRET ||
-    "local-dev-session-secret-change-in-production-32chars"
-  );
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim()) {
+    return process.env.SESSION_SECRET.trim();
+  }
+  if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim()) {
+    return crypto
+      .createHash("sha256")
+      .update(`emperor-session:${process.env.ADMIN_PASSWORD.trim()}`)
+      .digest("hex");
+  }
+  if (process.env.NODE_ENV !== "production") {
+    return "local-dev-session-secret-change-in-production-32chars";
+  }
+  return crypto.randomBytes(32).toString("hex");
 }
 
 export function getExpectedAdminPassword(): {
@@ -18,6 +27,12 @@ export function getExpectedAdminPassword(): {
   if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim()) {
     return {
       password: process.env.ADMIN_PASSWORD.trim(),
+      isDefaultDevPassword: false,
+    };
+  }
+  if (process.env.NODE_ENV === "production") {
+    return {
+      password: "",
       isDefaultDevPassword: false,
     };
   }
@@ -55,6 +70,9 @@ export function createSessionToken(): string {
 
 export function verifySessionToken(token: string | undefined): boolean {
   if (!token) return false;
+  if (process.env.NODE_ENV === "production" && !process.env.ADMIN_PASSWORD?.trim()) {
+    return false;
+  }
   const parts = token.split(".");
   if (parts.length !== 2) return false;
   const [payloadB64, signature] = parts;
@@ -78,6 +96,7 @@ export function verifySessionToken(token: string | undefined): boolean {
 
 export function verifyPassword(candidate: string): boolean {
   const { password } = getExpectedAdminPassword();
+  if (!password) return false;
   const a = crypto.createHash("sha256").update(candidate).digest();
   const b = crypto.createHash("sha256").update(password).digest();
   return crypto.timingSafeEqual(a, b);

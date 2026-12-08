@@ -157,11 +157,10 @@ export function CustomersCrmTab({
     <div className="space-y-6">
       {isEphemeralServerless && (
         <div className="border border-[#B88E44]/50 bg-[#FAF3E3] p-4 text-xs text-[#7C591A]">
-          <strong>Hosting Storage Note:</strong> You are running on Vercel&apos;s
-          temporary serverless filesystem (<code>/tmp</code>). You can import
-          and filter CSV files here for immediate marketing exports, or connect
-          a persistent database / Render persistent disk to retain 20k records
-          permanently across server restarts.
+          <strong>Cloud Storage Note:</strong> On serverless hosting without a
+          connected database, uploaded customer lists are stored only for the
+          active instance. You can import, segment, and export CSV files here at
+          any time.
         </div>
       )}
 

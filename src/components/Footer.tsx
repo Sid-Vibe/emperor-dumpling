@@ -193,7 +193,7 @@ export function Footer({
                     </a>
                   ) : (
                     <span className="text-[#78716C]">
-                      Instagram (Link Pending)
+                      Instagram
                     </span>
                   )}
                 </li>
@@ -209,7 +209,7 @@ export function Footer({
                     </a>
                   ) : (
                     <span className="text-[#78716C]">
-                      TikTok (Link Pending)
+                      TikTok
                     </span>
                   )}
                 </li>
@@ -225,7 +225,7 @@ export function Footer({
                     </a>
                   ) : (
                     <span className="text-[#78716C]">
-                      RedNote (Link Pending)
+                      RedNote (Xiaohongshu)
                     </span>
                   )}
                 </li>

@@ -33,7 +33,7 @@ function photoItem(
 }
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  version: 9,
+  version: 10,
   updatedAt: "2026-12-04T00:00:00.000Z",
   settings: {
     brandName: "Emperor Dumpling",
@@ -1330,9 +1330,9 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       id: "promo-lunch-special",
       title: "Weekday Lunch Special — $13.99",
       subtitle:
-        "Includes a complimentary canned beverage or miso soup (subject to location confirmation). Editable start/end dates & details in Admin.",
+        "Includes a complimentary canned beverage or miso soup.",
       categoryLabel: "Lunch Promotion",
-      badgeText: "Editable Promo",
+      badgeText: "Lunch Special",
       imageUrl: "/assets/food/lunch-special/general-tso-s-chicken.jpg",
       imageAlt: "Emperor Dumpling Lunch Special",
       priceHighlight: "$13.99",
@@ -1362,8 +1362,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       cateringUrl: "",
       mapsDirectionsUrl:
         "https://www.google.com/maps/search/?api=1&query=688+8th+Ave+New+York+NY+10036",
-      googleReviewUrl:
-        "https://www.google.com/maps/search/?api=1&query=Emperor+Dumpling+688+8th+Ave+New+York+NY+10036",
+      googleReviewUrl: "https://g.page/r/CWAIF7YWhCJoEAE/review",
       coordinates: { lat: 40.758, lng: -73.9896 },
       storePhotoUrl: "/assets/stores/times-square.jpg",
       storePhotoAlt: "Emperor Dumpling Times Square storefront at 688 8th Ave",
@@ -1413,8 +1412,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       cateringUrl: "",
       mapsDirectionsUrl:
         "https://www.google.com/maps/search/?api=1&query=820+6th+Ave+New+York+NY+10001",
-      googleReviewUrl:
-        "https://www.google.com/maps/search/?api=1&query=Emperor+Dumpling+820+6th+Ave+New+York+NY+10001",
+      googleReviewUrl: "https://g.page/r/CaS5L2e6LZcCEAE/review",
       coordinates: { lat: 40.7462, lng: -73.9901 },
       storePhotoUrl: "/assets/stores/herald-square.jpg",
       storePhotoAlt: "Emperor Dumpling Herald Square storefront at 820 6th Ave",
@@ -1464,8 +1462,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       cateringUrl: "",
       mapsDirectionsUrl:
         "https://www.google.com/maps/search/?api=1&query=293+7th+Ave+New+York+NY+10001",
-      googleReviewUrl:
-        "https://www.google.com/maps/search/?api=1&query=Emperor+Dumpling+293+7th+Ave+New+York+NY+10001",
+      googleReviewUrl: "https://g.page/r/CSDWAia3dV3lEAE/review",
       coordinates: { lat: 40.7463, lng: -73.9937 },
       storePhotoUrl: "/assets/stores/chelsea.jpg",
       storePhotoAlt: "Emperor Dumpling Chelsea storefront at 293 7th Ave",
@@ -1518,8 +1515,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       cateringUrl: "",
       mapsDirectionsUrl:
         "https://www.google.com/maps/search/?api=1&query=685+3rd+Ave+New+York+NY+10017",
-      googleReviewUrl:
-        "https://www.google.com/maps/search/?api=1&query=Emperor+Dumpling+685+3rd+Ave+New+York+NY+10017",
+      googleReviewUrl: "https://g.page/r/CctWRmQUjsvQEAE/review",
       coordinates: { lat: 40.7515, lng: -73.9737 },
       storePhotoUrl: "/assets/stores/midtown-east.jpg",
       storePhotoAlt: "Emperor Dumpling Midtown East storefront at 685 3rd Ave",
@@ -1569,8 +1565,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       cateringUrl: "",
       mapsDirectionsUrl:
         "https://www.google.com/maps/search/?api=1&query=1396+Madison+Ave+New+York+NY+10029",
-      googleReviewUrl:
-        "https://www.google.com/maps/search/?api=1&query=Emperor+Dumpling+1396+Madison+Ave+New+York+NY+10029",
+      googleReviewUrl: "https://g.page/r/Cbwb4IUx45bJEAE/review",
       coordinates: { lat: 40.788, lng: -73.9537 },
       storePhotoUrl: "/assets/stores/upper-east-side.jpg",
       storePhotoAlt:

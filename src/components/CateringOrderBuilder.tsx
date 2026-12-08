@@ -144,6 +144,7 @@ export function CateringOrderBuilder({
     (s) => s.locationSlug === selectedLoc.slug
   );
   const stripeEnabledForStore = Boolean(selectedStripeStatus?.configured);
+  const anyStripeActive = stripeStatuses.some((s) => s.configured);
 
   const subtotal = useMemo(
     () =>
@@ -438,15 +439,16 @@ export function CateringOrderBuilder({
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold text-[#1C1917]">{loc.name}</p>
-                  {st?.configured ? (
-                    <span className="rounded bg-[#EFF7F2] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#1D4730]">
-                      {st.mode === "test" ? "Test Pay" : "Stripe Live"}
-                    </span>
-                  ) : (
-                    <span className="rounded bg-[#F2EBE0] px-1.5 py-0.5 text-[10px] font-medium text-[#78716C]">
-                      Inquiry Only
-                    </span>
-                  )}
+                  {anyStripeActive &&
+                    (st?.configured ? (
+                      <span className="rounded bg-[#EFF7F2] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#1D4730]">
+                        Online Checkout
+                      </span>
+                    ) : (
+                      <span className="rounded bg-[#F2EBE0] px-1.5 py-0.5 text-[10px] font-medium text-[#78716C]">
+                        Request Quote
+                      </span>
+                    ))}
                 </div>
                 <p className="mt-0.5 truncate text-xs text-[#57534E]">
                   {loc.address}
@@ -561,14 +563,27 @@ export function CateringOrderBuilder({
 
             {!stripeEnabledForStore && (
               <div className="mt-4 rounded-xl border border-[#B88E44]/50 bg-[#FAF3E3] p-3.5 text-xs text-[#7C591A]">
-                Online card checkout is currently active for{" "}
-                <strong>Times Square (8th Ave)</strong> while we expand to{" "}
-                {selectedLoc.name}. Switch to Times Square above to pay online
-                now, or submit a request via the{" "}
-                <a href="#inquiry-form" className="font-semibold underline">
-                  Catering Inquiry Form
-                </a>{" "}
-                below.
+                {anyStripeActive ? (
+                  <>
+                    Online card payment is currently enabled for select
+                    locations. Build your tray estimate below or submit a
+                    request for <strong>{selectedLoc.name}</strong> via the{" "}
+                    <a href="#inquiry-form" className="font-semibold underline">
+                      Catering Inquiry Form
+                    </a>
+                    .
+                  </>
+                ) : (
+                  <>
+                    Select your catering trays below to calculate a full
+                    estimate with delivery and NYC tax, then submit your booking
+                    via the{" "}
+                    <a href="#inquiry-form" className="font-semibold underline">
+                      Catering Inquiry Form
+                    </a>
+                    .
+                  </>
+                )}
               </div>
             )}
 
@@ -838,29 +853,50 @@ export function CateringOrderBuilder({
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={
-                  submitting ||
-                  !stripeEnabledForStore ||
-                  cart.length === 0 ||
-                  radiusCheck.status === "out" ||
-                  (minRequired > 0 && subtotal < minRequired)
-                }
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#8B1E1E] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#6C1414] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <CreditCard className="h-4 w-4" />
-                {submitting
-                  ? "Redirecting to Stripe..."
-                  : `Checkout with Stripe · $${total.toFixed(2)}`}
-              </button>
-              <p className="text-center text-[10px] leading-relaxed text-[#78716C]">
-                Supports Credit/Debit Card, Apple Pay &amp; Google Pay via
-                Stripe Checkout.
-                {orderConfig.cancellationPolicy
-                  ? ` ${orderConfig.cancellationPolicy}`
-                  : ""}
-              </p>
+              {stripeEnabledForStore ? (
+                <>
+                  <button
+                    type="submit"
+                    disabled={
+                      submitting ||
+                      cart.length === 0 ||
+                      radiusCheck.status === "out" ||
+                      (minRequired > 0 && subtotal < minRequired)
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#8B1E1E] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#6C1414] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    {submitting
+                      ? "Redirecting to Stripe..."
+                      : `Checkout with Stripe · $${total.toFixed(2)}`}
+                  </button>
+                  <p className="text-center text-[10px] leading-relaxed text-[#78716C]">
+                    Supports Credit/Debit Card, Apple Pay &amp; Google Pay via
+                    Stripe Checkout.
+                    {orderConfig.cancellationPolicy
+                      ? ` ${orderConfig.cancellationPolicy}`
+                      : ""}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <a
+                    href="#inquiry-form"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#8B1E1E] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#6C1414]"
+                  >
+                    <ShoppingBag className="h-4 w-4" />
+                    Request Catering Booking
+                    {total > 0 ? ` · Est. $${total.toFixed(2)}` : ""}
+                  </a>
+                  <p className="text-center text-[10px] leading-relaxed text-[#78716C]">
+                    Our catering team will confirm event availability and
+                    finalize your order details.
+                    {orderConfig.cancellationPolicy
+                      ? ` ${orderConfig.cancellationPolicy}`
+                      : ""}
+                  </p>
+                </>
+              )}
             </form>
           </aside>
         </div>

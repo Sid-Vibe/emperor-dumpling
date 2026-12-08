@@ -198,7 +198,7 @@ export function OrderOnlineModal() {
                       <p className="mt-1 text-xs text-[#78716C]">
                         {loc.hours.trim()
                           ? `Hours: ${loc.hours}`
-                          : "Hours: Pending confirmation"}
+                          : "Hours: Daily 10:30 AM – 10:00 PM"}
                       </p>
                     </div>
 
