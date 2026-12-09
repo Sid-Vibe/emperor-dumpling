@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  CheckCircle2,
   CreditCard,
   Download,
   ExternalLink,
@@ -12,7 +11,6 @@ import {
   History,
   Image as ImageIcon,
   Inbox,
-  LayoutDashboard,
   Lock,
   LogOut,
   MapPin,
@@ -39,13 +37,31 @@ import type {
   SiteContent,
   VerifiedReview,
 } from "@/lib/types";
-import { computeReadinessChecklist } from "@/lib/utils";
 import { ImagePickerField } from "./ImagePickerField";
 import { CustomersCrmTab } from "./CustomersCrmTab";
 import { CateringOrdersTab } from "./CateringOrdersTab";
 
+function syncLocationMenuPrice(
+  menuItems: SiteContent["menuItems"],
+  itemId: string,
+  locationSlug: string,
+  price: number
+): SiteContent["menuItems"] {
+  return menuItems.map((item) =>
+    item.id === itemId
+      ? {
+          ...item,
+          basePrice: locationSlug === "times-square" ? price : item.basePrice,
+          locationPrices: {
+            ...(item.locationPrices || {}),
+            [locationSlug]: price,
+          },
+        }
+      : item
+  );
+}
+
 type TabId =
-  | "overview"
   | "brand"
   | "locations"
   | "menu"
@@ -98,7 +114,7 @@ export function AdminDashboardClient({
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [dirty, setDirty] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [activeTab, setActiveTab] = useState<TabId>("brand");
   const [selectedLocSlug, setSelectedLocSlug] = useState("times-square");
   const [showPreview, setShowPreview] = useState(true);
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
@@ -271,7 +287,10 @@ export function AdminDashboardClient({
       const res = await fetch("/api/cms/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note: publishNote || "Published from Admin CMS" }),
+        body: JSON.stringify({
+          note: publishNote || "Published from Admin CMS",
+          content: draft,
+        }),
       });
       if (!res.ok) {
         setStatusMessage("Error publishing updates.");
@@ -344,12 +363,6 @@ export function AdminDashboardClient({
       e.target.value = "";
     }
   };
-
-  const readiness = useMemo(
-    () => (draft ? computeReadinessChecklist(draft) : []),
-    [draft]
-  );
-  const completedCount = readiness.filter((r) => r.completed).length;
 
   // Login screen
   if (!auth.authenticated) {
@@ -439,11 +452,6 @@ export function AdminDashboardClient({
   }preview=draft&v=${previewKey}`;
 
   const tabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    {
-      id: "overview",
-      label: "Launch Checklist",
-      icon: <LayoutDashboard className="h-4 w-4" />,
-    },
     {
       id: "brand",
       label: "Brand & Homepage",
@@ -611,21 +619,19 @@ export function AdminDashboardClient({
 
         {/* Main Editor Workspace */}
         <main className="min-w-0 flex-1 p-4 sm:p-6">
-          {/* TAB: LAUNCH CHECKLIST */}
-          {activeTab === "overview" && (
-            <div className="space-y-6">
+          {(auth.isEphemeralServerless || !auth.productionConfigured) && (
+            <div className="mb-6 space-y-3">
               {auth.isEphemeralServerless && (
                 <div className="flex items-start gap-3 border border-[#8B1E1E]/40 bg-[#FDF2F2] p-4 text-sm text-[#7A1818]">
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <p className="font-semibold">
-                      Cloud Content Storage Note
+                      Database Not Connected Yet
                     </p>
                     <p className="mt-1 text-xs leading-relaxed">
-                      On serverless hosting without an attached database, edits
-                      and uploads made here apply only to the active server
-                      instance and may reset on redeploy. Use the History &amp;
-                      Backup tab to export your JSON configuration at any time.
+                      Connect a PostgreSQL database (Vercel → Storage → Neon
+                      Postgres) so edits published here update the live site
+                      immediately and persist across deployments.
                     </p>
                   </div>
                 </div>
@@ -646,56 +652,6 @@ export function AdminDashboardClient({
                   </div>
                 </div>
               )}
-
-              <div className="border border-[#D8CFC0] bg-white p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE8DC] pb-4">
-                  <div>
-                    <h2 className="font-serif-display text-2xl font-semibold">
-                      Pre-Launch Content Readiness
-                    </h2>
-                    <p className="text-sm text-[#57534E]">
-                      Items below track missing authentic photography,
-                      unconfirmed hours/phones, and initial pricing awaiting
-                      your confirmation.
-                    </p>
-                  </div>
-                  <div className="bg-[#FAF7F2] px-4 py-2 text-right">
-                    <p className="text-xs uppercase tracking-wider text-[#78716C]">
-                      Completed
-                    </p>
-                    <p className="text-xl font-semibold text-[#8B1E1E]">
-                      {completedCount} / {readiness.length}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 divide-y divide-[#EFE8DC]">
-                  {readiness.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-3 py-3 text-sm"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {item.completed ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2E7D32]" />
-                        ) : (
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#B88E44]" />
-                        )}
-                        <span
-                          className={
-                            item.completed ? "text-[#78716C]" : "text-[#1C1917]"
-                          }
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                      <span className="text-xs font-medium text-[#78716C]">
-                        {item.section}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
@@ -1306,7 +1262,8 @@ export function AdminDashboardClient({
                             type="number"
                             step="0.01"
                             value={activeLocation.lunchBoxPricing[tier]}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const nextPrice = Number(e.target.value) || 0;
                               updateDraft((d) => ({
                                 ...d,
                                 locations: d.locations.map((l) =>
@@ -1315,13 +1272,19 @@ export function AdminDashboardClient({
                                         ...l,
                                         lunchBoxPricing: {
                                           ...l.lunchBoxPricing,
-                                          [tier]: Number(e.target.value) || 0,
+                                          [tier]: nextPrice,
                                         },
                                       }
                                     : l
                                 ),
-                              }))
-                            }
+                                menuItems: syncLocationMenuPrice(
+                                  d.menuItems,
+                                  `item-${tier}-lunch-box`,
+                                  activeLocation.slug,
+                                  nextPrice
+                                ),
+                              }));
+                            }}
                             className="mt-1 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
                           />
                         </div>
@@ -1335,7 +1298,8 @@ export function AdminDashboardClient({
                         type="number"
                         step="0.01"
                         value={activeLocation.lunchSpecial.price}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const nextPrice = Number(e.target.value) || 0;
                           updateDraft((d) => ({
                             ...d,
                             locations: d.locations.map((l) =>
@@ -1344,13 +1308,19 @@ export function AdminDashboardClient({
                                     ...l,
                                     lunchSpecial: {
                                       ...l.lunchSpecial,
-                                      price: Number(e.target.value) || 0,
+                                      price: nextPrice,
                                     },
                                   }
                                 : l
                             ),
-                          }))
-                        }
+                            menuItems: syncLocationMenuPrice(
+                              d.menuItems,
+                              "item-lunch-special",
+                              activeLocation.slug,
+                              nextPrice
+                            ),
+                          }));
+                        }}
                         className="mt-1 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
                       />
                     </div>

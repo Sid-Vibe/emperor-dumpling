@@ -6,6 +6,7 @@ import {
   DEFAULT_CATERING_ORDER_CONFIG,
   INITIAL_CATERING_MENU_ITEMS,
 } from "./catering-catalog";
+import { getPostgresPool, isPostgresConfigured } from "./db";
 import type {
   CateringInquiry,
   ContactInquiry,
@@ -15,6 +16,51 @@ import type {
   RevisionSnapshot,
   SiteContent,
 } from "./types";
+
+let cmsSchemaReady = false;
+
+const UPLOAD_MIME_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".avif": "image/avif",
+};
+
+const RESUME_MIME_TYPES: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".doc": "application/msword",
+  ".docx":
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+function getMimeType(
+  filename: string,
+  map: Record<string, string>
+): string {
+  const ext = path.extname(filename).toLowerCase();
+  return map[ext] || "application/octet-stream";
+}
+
+function sanitizeSafeFilename(
+  originalName: string,
+  allowedExts: Set<string>,
+  defaultExt: string,
+  fallbackBase: string
+): string {
+  const ext = path.extname(originalName).toLowerCase() || defaultExt;
+  const safeExt = allowedExts.has(ext) ? ext : defaultExt;
+  const base =
+    path
+      .basename(originalName, path.extname(originalName))
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 40) || fallbackBase;
+  return `${Date.now()}-${base}${safeExt}`;
+}
 
 function withCateringDefaults(content: SiteContent): SiteContent {
   return {
@@ -49,7 +95,67 @@ function getDataDir(): string {
 }
 
 export function isEphemeralServerless(): boolean {
-  return process.env.VERCEL === "1" && !process.env.DATA_DIR;
+  return (
+    process.env.VERCEL === "1" &&
+    !process.env.DATA_DIR &&
+    !isPostgresConfigured()
+  );
+}
+
+async function ensurePostgresCmsSchema(): Promise<void> {
+  if (cmsSchemaReady) return;
+  const db = getPostgresPool();
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS cms_documents (
+      doc_key TEXT PRIMARY KEY,
+      data JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS cms_history_snapshots (
+      id TEXT PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL,
+      note TEXT NOT NULL,
+      version INT NOT NULL,
+      content JSONB NOT NULL
+    );
+  `);
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS cms_files (
+      category TEXT NOT NULL,
+      filename TEXT NOT NULL,
+      content_type TEXT NOT NULL,
+      size_bytes INT NOT NULL,
+      data BYTEA NOT NULL,
+      uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (category, filename)
+    );
+  `);
+  cmsSchemaReady = true;
+}
+
+async function pgGetDoc<T>(docKey: string): Promise<T | null> {
+  const db = getPostgresPool();
+  const res = await db.query<{ data: T }>(
+    `SELECT data FROM cms_documents WHERE doc_key = $1 LIMIT 1`,
+    [docKey]
+  );
+  return res.rows[0]?.data ?? null;
+}
+
+async function pgSetDoc(docKey: string, data: unknown): Promise<void> {
+  const db = getPostgresPool();
+  await db.query(
+    `
+    INSERT INTO cms_documents (doc_key, data, updated_at)
+    VALUES ($1, $2::jsonb, NOW())
+    ON CONFLICT (doc_key) DO UPDATE SET
+      data = EXCLUDED.data,
+      updated_at = NOW()
+    `,
+    [docKey, JSON.stringify(data)]
+  );
 }
 
 function getPaths() {
@@ -93,6 +199,21 @@ async function writeJsonAtomic(filePath: string, data: unknown): Promise<void> {
 }
 
 export async function ensureSeeded(): Promise<void> {
+  if (isPostgresConfigured()) {
+    await ensurePostgresCmsSchema();
+    const db = getPostgresPool();
+    const initialJson = JSON.stringify(INITIAL_SITE_CONTENT);
+    await db.query(
+      `INSERT INTO cms_documents (doc_key, data) VALUES ('published', $1::jsonb) ON CONFLICT (doc_key) DO NOTHING`,
+      [initialJson]
+    );
+    await db.query(
+      `INSERT INTO cms_documents (doc_key, data) VALUES ('draft', $1::jsonb) ON CONFLICT (doc_key) DO NOTHING`,
+      [initialJson]
+    );
+    return;
+  }
+
   await ensureDirs();
   const p = getPaths();
   const published = await readJsonFile<SiteContent>(p.publishedPath);
@@ -110,6 +231,10 @@ export async function ensureSeeded(): Promise<void> {
 
 export async function getPublishedContent(): Promise<SiteContent> {
   await ensureSeeded();
+  if (isPostgresConfigured()) {
+    const doc = await pgGetDoc<SiteContent>("published");
+    return withCateringDefaults(doc ?? INITIAL_SITE_CONTENT);
+  }
   const p = getPaths();
   return withCateringDefaults(
     (await readJsonFile<SiteContent>(p.publishedPath)) ?? INITIAL_SITE_CONTENT
@@ -118,6 +243,10 @@ export async function getPublishedContent(): Promise<SiteContent> {
 
 export async function getDraftContent(): Promise<SiteContent> {
   await ensureSeeded();
+  if (isPostgresConfigured()) {
+    const doc = await pgGetDoc<SiteContent>("draft");
+    return withCateringDefaults(doc ?? INITIAL_SITE_CONTENT);
+  }
   const p = getPaths();
   return withCateringDefaults(
     (await readJsonFile<SiteContent>(p.draftPath)) ?? INITIAL_SITE_CONTENT
@@ -128,11 +257,15 @@ export async function saveDraftContent(
   nextContent: SiteContent
 ): Promise<SiteContent> {
   await ensureSeeded();
-  const p = getPaths();
   const updated: SiteContent = {
     ...nextContent,
     updatedAt: new Date().toISOString(),
   };
+  if (isPostgresConfigured()) {
+    await pgSetDoc("draft", updated);
+    return updated;
+  }
+  const p = getPaths();
   await writeJsonAtomic(p.draftPath, updated);
   return updated;
 }
@@ -141,15 +274,52 @@ export async function publishDraftContent(
   note = "Published from Admin CMS"
 ): Promise<{ published: SiteContent; snapshotId: string }> {
   await ensureSeeded();
-  const p = getPaths();
   const currentPublished = await getPublishedContent();
   const draft = await getDraftContent();
 
   // Save previous published state to history before overwriting
   const snapshotId = `${Date.now()}-${crypto.randomUUID().slice(0, 6)}`;
+  const createdAt = new Date().toISOString();
+  const nextPublished: SiteContent = {
+    ...draft,
+    version: (currentPublished.version || 1) + 1,
+    updatedAt: createdAt,
+  };
+
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    await db.query(
+      `
+      INSERT INTO cms_history_snapshots (id, created_at, note, version, content)
+      VALUES ($1, $2, $3, $4, $5::jsonb)
+      `,
+      [
+        snapshotId,
+        createdAt,
+        note,
+        currentPublished.version ?? 1,
+        JSON.stringify(currentPublished),
+      ]
+    );
+    await db.query(
+      `
+      DELETE FROM cms_history_snapshots
+      WHERE id NOT IN (
+        SELECT id FROM cms_history_snapshots
+        ORDER BY created_at DESC
+        LIMIT 30
+      )
+      `
+    );
+    await pgSetDoc("published", nextPublished);
+    await pgSetDoc("draft", nextPublished);
+    return { published: nextPublished, snapshotId };
+  }
+
+  const p = getPaths();
   const snapshot: RevisionSnapshot = {
     id: snapshotId,
-    createdAt: new Date().toISOString(),
+    createdAt,
     note,
     content: currentPublished,
   };
@@ -168,12 +338,6 @@ export async function publishDraftContent(
     );
   }
 
-  const nextPublished: SiteContent = {
-    ...draft,
-    version: (currentPublished.version || 1) + 1,
-    updatedAt: new Date().toISOString(),
-  };
-
   await writeJsonAtomic(p.publishedPath, nextPublished);
   await writeJsonAtomic(p.draftPath, nextPublished);
 
@@ -184,6 +348,27 @@ export async function listHistorySnapshots(): Promise<
   Array<{ id: string; createdAt: string; note: string; version: number }>
 > {
   await ensureSeeded();
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const res = await db.query<{
+      id: string;
+      created_at: Date | string;
+      note: string;
+      version: number;
+    }>(
+      `SELECT id, created_at, note, version FROM cms_history_snapshots ORDER BY created_at DESC`
+    );
+    return res.rows.map((r) => ({
+      id: r.id,
+      createdAt:
+        r.created_at instanceof Date
+          ? r.created_at.toISOString()
+          : String(r.created_at),
+      note: r.note,
+      version: r.version ?? 1,
+    }));
+  }
+
   const p = getPaths();
   const files = (await fs.readdir(p.historyDir))
     .filter((f) => f.endsWith(".json"))
@@ -217,8 +402,19 @@ export async function restoreSnapshotToDraft(
   snapshotId: string
 ): Promise<SiteContent | null> {
   await ensureSeeded();
-  const p = getPaths();
   const safeId = path.basename(snapshotId).replace(/[^a-zA-Z0-9-]/g, "");
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const res = await db.query<{ content: SiteContent }>(
+      `SELECT content FROM cms_history_snapshots WHERE id = $1 LIMIT 1`,
+      [safeId]
+    );
+    const snapContent = res.rows[0]?.content;
+    if (!snapContent) return null;
+    return saveDraftContent(snapContent);
+  }
+
+  const p = getPaths();
   const snap = await readJsonFile<RevisionSnapshot>(
     path.join(p.historyDir, `${safeId}.json`)
   );
@@ -230,6 +426,26 @@ export async function getUploadsList(): Promise<
   Array<{ filename: string; url: string; sizeBytes: number; uploadedAt: string }>
 > {
   await ensureSeeded();
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const res = await db.query<{
+      filename: string;
+      size_bytes: number;
+      uploaded_at: Date | string;
+    }>(
+      `SELECT filename, size_bytes, uploaded_at FROM cms_files WHERE category = 'upload' ORDER BY uploaded_at DESC`
+    );
+    return res.rows.map((r) => ({
+      filename: r.filename,
+      url: `/api/media/${encodeURIComponent(r.filename)}`,
+      sizeBytes: Number(r.size_bytes) || 0,
+      uploadedAt:
+        r.uploaded_at instanceof Date
+          ? r.uploaded_at.toISOString()
+          : String(r.uploaded_at),
+    }));
+  }
+
   const p = getPaths();
   const files = await fs.readdir(p.uploadsDir);
   const results: Array<{
@@ -259,17 +475,31 @@ export async function saveUploadedImage(
   buffer: Buffer
 ): Promise<{ filename: string; url: string }> {
   await ensureSeeded();
-  const p = getPaths();
-  const ext = path.extname(originalName).toLowerCase() || ".jpg";
   const allowedExts = new Set([".jpg", ".jpeg", ".png", ".webp", ".svg", ".avif"]);
-  const safeExt = allowedExts.has(ext) ? ext : ".jpg";
-  const baseName = path
-    .basename(originalName, path.extname(originalName))
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 40) || "image";
-  const filename = `${Date.now()}-${baseName}${safeExt}`;
+  const filename = sanitizeSafeFilename(originalName, allowedExts, ".jpg", "image");
+
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const contentType = getMimeType(filename, UPLOAD_MIME_TYPES);
+    await db.query(
+      `
+      INSERT INTO cms_files (category, filename, content_type, size_bytes, data, uploaded_at)
+      VALUES ('upload', $1, $2, $3, $4, NOW())
+      ON CONFLICT (category, filename) DO UPDATE SET
+        content_type = EXCLUDED.content_type,
+        size_bytes = EXCLUDED.size_bytes,
+        data = EXCLUDED.data,
+        uploaded_at = NOW()
+      `,
+      [filename, contentType, buffer.length, buffer]
+    );
+    return {
+      filename,
+      url: `/api/media/${encodeURIComponent(filename)}`,
+    };
+  }
+
+  const p = getPaths();
   await fs.writeFile(path.join(p.uploadsDir, filename), buffer);
   return {
     filename,
@@ -279,8 +509,17 @@ export async function saveUploadedImage(
 
 export async function deleteUploadedImage(filename: string): Promise<boolean> {
   await ensureSeeded();
-  const p = getPaths();
   const safeName = path.basename(filename);
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const res = await db.query(
+      `DELETE FROM cms_files WHERE category = 'upload' AND filename = $1`,
+      [safeName]
+    );
+    return (res.rowCount ?? 0) > 0;
+  }
+
+  const p = getPaths();
   try {
     await fs.unlink(path.join(p.uploadsDir, safeName));
     return true;
@@ -293,80 +532,97 @@ export async function readUploadedImage(
   filename: string
 ): Promise<{ buffer: Buffer; contentType: string } | null> {
   await ensureSeeded();
-  const p = getPaths();
   const safeName = path.basename(filename);
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const res = await db.query<{ data: Buffer; content_type: string }>(
+      `SELECT data, content_type FROM cms_files WHERE category = 'upload' AND filename = $1 LIMIT 1`,
+      [safeName]
+    );
+    const row = res.rows[0];
+    if (!row) return null;
+    return {
+      buffer: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
+      contentType: row.content_type || getMimeType(safeName, UPLOAD_MIME_TYPES),
+    };
+  }
+
+  const p = getPaths();
   const fullPath = path.join(p.uploadsDir, safeName);
   try {
     const buffer = await fs.readFile(fullPath);
-    const ext = path.extname(safeName).toLowerCase();
-    const contentTypeMap: Record<string, string> = {
-      ".jpg": "image/jpeg",
-      ".jpeg": "image/jpeg",
-      ".png": "image/png",
-      ".webp": "image/webp",
-      ".svg": "image/svg+xml",
-      ".avif": "image/avif",
-    };
     return {
       buffer,
-      contentType: contentTypeMap[ext] || "application/octet-stream",
+      contentType: getMimeType(safeName, UPLOAD_MIME_TYPES),
     };
   } catch {
     return null;
   }
 }
 
-export async function listCateringInquiries(): Promise<CateringInquiry[]> {
+async function listDocArray<T>(docKey: string, filePath: string): Promise<T[]> {
   await ensureSeeded();
-  const p = getPaths();
-  const items = await readJsonFile<CateringInquiry[]>(p.inquiriesPath);
+  if (isPostgresConfigured()) {
+    const items = await pgGetDoc<T[]>(docKey);
+    return Array.isArray(items) ? items : [];
+  }
+  const items = await readJsonFile<T[]>(filePath);
   return Array.isArray(items) ? items : [];
+}
+
+async function prependDocArray<T>(
+  docKey: string,
+  filePath: string,
+  item: T,
+  maxItems: number
+): Promise<void> {
+  const existing = await listDocArray<T>(docKey, filePath);
+  const updated = [item, ...existing].slice(0, maxItems);
+  if (isPostgresConfigured()) {
+    await pgSetDoc(docKey, updated);
+    return;
+  }
+  await writeJsonAtomic(filePath, updated);
+}
+
+export async function listCateringInquiries(): Promise<CateringInquiry[]> {
+  return listDocArray<CateringInquiry>("inquiries", getPaths().inquiriesPath);
 }
 
 export async function saveCateringInquiry(
   inquiry: CateringInquiry
 ): Promise<void> {
-  await ensureSeeded();
-  const p = getPaths();
-  const existing = await listCateringInquiries();
-  const updated = [inquiry, ...existing].slice(0, 200);
-  await writeJsonAtomic(p.inquiriesPath, updated);
+  return prependDocArray("inquiries", getPaths().inquiriesPath, inquiry, 200);
 }
 
 export async function listPrivateEventInquiries(): Promise<
   PrivateEventInquiry[]
 > {
-  await ensureSeeded();
-  const p = getPaths();
-  const items = await readJsonFile<PrivateEventInquiry[]>(p.privateEventsPath);
-  return Array.isArray(items) ? items : [];
+  return listDocArray<PrivateEventInquiry>(
+    "private_events",
+    getPaths().privateEventsPath
+  );
 }
 
 export async function savePrivateEventInquiry(
   inquiry: PrivateEventInquiry
 ): Promise<void> {
-  await ensureSeeded();
-  const p = getPaths();
-  const existing = await listPrivateEventInquiries();
-  const updated = [inquiry, ...existing].slice(0, 200);
-  await writeJsonAtomic(p.privateEventsPath, updated);
+  return prependDocArray(
+    "private_events",
+    getPaths().privateEventsPath,
+    inquiry,
+    200
+  );
 }
 
 export async function listHiringApplications(): Promise<HiringApplication[]> {
-  await ensureSeeded();
-  const p = getPaths();
-  const items = await readJsonFile<HiringApplication[]>(p.hiringPath);
-  return Array.isArray(items) ? items : [];
+  return listDocArray<HiringApplication>("hiring", getPaths().hiringPath);
 }
 
 export async function saveHiringApplication(
   application: HiringApplication
 ): Promise<void> {
-  await ensureSeeded();
-  const p = getPaths();
-  const existing = await listHiringApplications();
-  const updated = [application, ...existing].slice(0, 300);
-  await writeJsonAtomic(p.hiringPath, updated);
+  return prependDocArray("hiring", getPaths().hiringPath, application, 300);
 }
 
 export async function saveResumeFile(
@@ -374,18 +630,31 @@ export async function saveResumeFile(
   buffer: Buffer
 ): Promise<{ filename: string; url: string }> {
   await ensureSeeded();
-  const p = getPaths();
-  const ext = path.extname(originalName).toLowerCase() || ".pdf";
   const allowed = new Set([".pdf", ".doc", ".docx", ".txt"]);
-  const safeExt = allowed.has(ext) ? ext : ".pdf";
-  const base =
-    path
-      .basename(originalName, path.extname(originalName))
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 40) || "resume";
-  const filename = `${Date.now()}-${base}${safeExt}`;
+  const filename = sanitizeSafeFilename(originalName, allowed, ".pdf", "resume");
+
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const contentType = getMimeType(filename, RESUME_MIME_TYPES);
+    await db.query(
+      `
+      INSERT INTO cms_files (category, filename, content_type, size_bytes, data, uploaded_at)
+      VALUES ('resume', $1, $2, $3, $4, NOW())
+      ON CONFLICT (category, filename) DO UPDATE SET
+        content_type = EXCLUDED.content_type,
+        size_bytes = EXCLUDED.size_bytes,
+        data = EXCLUDED.data,
+        uploaded_at = NOW()
+      `,
+      [filename, contentType, buffer.length, buffer]
+    );
+    return {
+      filename,
+      url: `/api/cms/resumes/${encodeURIComponent(filename)}`,
+    };
+  }
+
+  const p = getPaths();
   await fs.writeFile(path.join(p.resumesDir, filename), buffer);
   return {
     filename,
@@ -397,22 +666,28 @@ export async function readResumeFile(
   filename: string
 ): Promise<{ buffer: Buffer; contentType: string } | null> {
   await ensureSeeded();
-  const p = getPaths();
   const safeName = path.basename(filename);
+  if (isPostgresConfigured()) {
+    const db = getPostgresPool();
+    const res = await db.query<{ data: Buffer; content_type: string }>(
+      `SELECT data, content_type FROM cms_files WHERE category = 'resume' AND filename = $1 LIMIT 1`,
+      [safeName]
+    );
+    const row = res.rows[0];
+    if (!row) return null;
+    return {
+      buffer: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
+      contentType: row.content_type || getMimeType(safeName, RESUME_MIME_TYPES),
+    };
+  }
+
+  const p = getPaths();
   const fullPath = path.join(p.resumesDir, safeName);
   try {
     const buffer = await fs.readFile(fullPath);
-    const ext = path.extname(safeName).toLowerCase();
-    const map: Record<string, string> = {
-      ".pdf": "application/pdf",
-      ".doc": "application/msword",
-      ".docx":
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      ".txt": "text/plain; charset=utf-8",
-    };
     return {
       buffer,
-      contentType: map[ext] || "application/octet-stream",
+      contentType: getMimeType(safeName, RESUME_MIME_TYPES),
     };
   } catch {
     return null;
@@ -420,33 +695,27 @@ export async function readResumeFile(
 }
 
 export async function listContactInquiries(): Promise<ContactInquiry[]> {
-  await ensureSeeded();
-  const p = getPaths();
-  const items = await readJsonFile<ContactInquiry[]>(p.contactPath);
-  return Array.isArray(items) ? items : [];
+  return listDocArray<ContactInquiry>("contact", getPaths().contactPath);
 }
 
 export async function saveContactInquiry(
   inquiry: ContactInquiry
 ): Promise<void> {
-  await ensureSeeded();
-  const p = getPaths();
-  const existing = await listContactInquiries();
-  const updated = [inquiry, ...existing].slice(0, 300);
-  await writeJsonAtomic(p.contactPath, updated);
+  return prependDocArray("contact", getPaths().contactPath, inquiry, 300);
 }
 
 export async function readAllCustomers(): Promise<CustomerRecord[]> {
-  await ensureSeeded();
-  const p = getPaths();
-  const items = await readJsonFile<CustomerRecord[]>(p.customersPath);
-  return Array.isArray(items) ? items : [];
+  return listDocArray<CustomerRecord>("customers", getPaths().customersPath);
 }
 
 export async function writeAllCustomers(
   records: CustomerRecord[]
 ): Promise<void> {
   await ensureSeeded();
+  if (isPostgresConfigured()) {
+    await pgSetDoc("customers", records);
+    return;
+  }
   const p = getPaths();
   const tmpPath = `${p.customersPath}.${crypto.randomUUID()}.tmp`;
   await fs.writeFile(tmpPath, JSON.stringify(records), "utf8");

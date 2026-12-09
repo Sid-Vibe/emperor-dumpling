@@ -256,7 +256,7 @@ export function LunchPricingSection({
                   onClick={() => setActiveTab("large")}
                   className="text-xs font-semibold text-[#8B1E1E] underline underline-offset-4 hover:text-[#6C1414]"
                 >
-                  See $13.99 Large Portion Lunch Special →
+                  See {formatPrice(activeLocation.lunchSpecial.price)} Large Portion Lunch Special →
                 </button>
               </div>
               <a
@@ -284,7 +284,7 @@ export function LunchPricingSection({
                     Large Portion Lunch Special
                   </h3>
                   <p className="mt-2 text-4xl font-bold text-[#F5E6C8]">
-                    $13.99
+                    {formatPrice(activeLocation.lunchSpecial.price)}
                     <span className="ml-2 text-sm font-normal text-[#EEDAD6]">
                       per meal
                     </span>

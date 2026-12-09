@@ -33,7 +33,7 @@ function photoItem(
 }
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  version: 10,
+  version: 11,
   updatedAt: "2026-12-04T00:00:00.000Z",
   settings: {
     brandName: "Emperor Dumpling",
@@ -417,9 +417,9 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         "3 Entrées + Base (White Rice, Fried Rice, Lo-Mein, or French Fries). Served daily 11:00 AM – 3:30 PM.",
       imageUrl: "/assets/lunch/byo-ultimate.jpg",
       imageAlt: "Ultimate Build Your Own Lunch Box",
-      basePrice: 15.5,
+      basePrice: 16.5,
       locationPrices: {
-        "times-square": 15.5,
+        "times-square": 16.5,
         "herald-square": 13.99,
         chelsea: 15.99,
         "midtown-east": 15.99,
@@ -1379,7 +1379,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       lunchBoxPricing: {
         classic: 12.5,
         deluxe: 14.5,
-        ultimate: 15.5,
+        ultimate: 16.5,
         confirmed: true,
       },
       lunchSpecial: {

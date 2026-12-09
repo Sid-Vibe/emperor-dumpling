@@ -1,37 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { Pool } from "pg";
+import { getDatabaseUrl, getPostgresPool, isPostgresConfigured } from "./db";
 import type { CateringOrder, CateringOrderStatus } from "./types";
 
-let pool: Pool | null = null;
+export { getDatabaseUrl, isPostgresConfigured };
+
 let schemaReady = false;
 
-export function getDatabaseUrl(): string {
-  return (
-    process.env.POSTGRES_URL?.trim() ||
-    process.env.DATABASE_URL?.trim() ||
-    ""
-  );
-}
-
-export function isPostgresConfigured(): boolean {
-  return Boolean(getDatabaseUrl());
-}
-
-function getPool(): Pool {
-  if (!pool) {
-    const connectionString = getDatabaseUrl();
-    pool = new Pool({
-      connectionString,
-      ssl:
-        connectionString.includes("localhost") ||
-        connectionString.includes("127.0.0.1")
-          ? undefined
-          : { rejectUnauthorized: false },
-    });
-  }
-  return pool;
+function getPool() {
+  return getPostgresPool();
 }
 
 async function ensurePostgresSchema(): Promise<void> {
