@@ -77,6 +77,8 @@ export default async function CateringPage({
   const defaultLoc =
     typeof params.location === "string" ? params.location : undefined;
   const canceled = params.canceled === "1";
+  const enableStripeCatering =
+    process.env.NEXT_PUBLIC_ENABLE_STRIPE_CATERING === "true";
   const stripeStatuses = getAllStripeLocationStatuses();
 
   return (
@@ -120,10 +122,12 @@ export default async function CateringPage({
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href="#catering-menu"
+                href={enableStripeCatering ? "#catering-menu" : "#inquiry-form"}
                 className="focus-ring inline-flex items-center rounded-lg bg-[#A31B1B] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#821313]"
               >
-                Order Catering Online
+                {enableStripeCatering
+                  ? "Order Catering Online"
+                  : "Request Catering Quote"}
               </a>
               <a
                 href="#private-party-form"
@@ -198,16 +202,18 @@ export default async function CateringPage({
       </section>
 
       {/* Online Catering Tray Ordering & Multi-LLC Stripe Checkout */}
-      {content.catering.cateringMenu && content.catering.orderConfig && (
-        <CateringOrderBuilder
-          locations={content.locations}
-          cateringMenu={content.catering.cateringMenu}
-          orderConfig={content.catering.orderConfig}
-          stripeStatuses={stripeStatuses}
-          defaultLocationSlug={defaultLoc}
-          canceled={canceled}
-        />
-      )}
+      {enableStripeCatering &&
+        content.catering.cateringMenu &&
+        content.catering.orderConfig && (
+          <CateringOrderBuilder
+            locations={content.locations}
+            cateringMenu={content.catering.cateringMenu}
+            orderConfig={content.catering.orderConfig}
+            stripeStatuses={stripeStatuses}
+            defaultLocationSlug={defaultLoc}
+            canceled={canceled}
+          />
+        )}
 
       {/* Exclusive 8th Ave Private Events Space Showcase */}
       <section
@@ -307,10 +313,13 @@ export default async function CateringPage({
             />
             <PrivateEventInquiryForm
               packages={content.catering.orderConfig?.privateEventPackages || []}
-              stripeEnabledFor8thAve={Boolean(
-                stripeStatuses.find((s) => s.locationSlug === "times-square")
-                  ?.configured
-              )}
+              stripeEnabledFor8thAve={
+                enableStripeCatering &&
+                Boolean(
+                  stripeStatuses.find((s) => s.locationSlug === "times-square")
+                    ?.configured
+                )
+              }
               taxRatePercent={content.catering.orderConfig?.taxRatePercent ?? 8.875}
             />
           </div>

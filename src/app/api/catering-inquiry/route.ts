@@ -7,6 +7,7 @@ import {
   saveCateringInquiry,
 } from "@/lib/cms-store";
 import {
+  buildInquiryEmailHtml,
   dispatchNotificationEmail,
   isSpamSubmission,
 } from "@/lib/email-and-spam";
@@ -72,7 +73,11 @@ export async function POST(request: Request) {
 
     const { emailDispatched, emailStatusNote } =
       await dispatchNotificationEmail({
-        targetEmail: location?.email,
+        targetEmail: [
+          location?.email || "",
+          content.catering.orderConfig?.notificationEmail1 || "",
+          content.catering.orderConfig?.notificationEmail2 || "",
+        ],
         replyTo: email,
         subject: `New Catering Inquiry: ${customerName} (${guestCount} guests) — ${preferredLocationName}`,
         text: [
@@ -86,6 +91,17 @@ export async function POST(request: Request) {
           `Preferred Location: ${preferredLocationName}`,
           `Additional Requirements: ${body.notes?.trim() || "None"}`,
         ].join("\n"),
+        html: buildInquiryEmailHtml("New Catering Inquiry", [
+          ["Customer Name", customerName],
+          ["Company", body.companyName?.trim() || "N/A"],
+          ["Email", email],
+          ["Phone", phone],
+          ["Event Date & Time", eventDateTime],
+          ["Estimated Guests", guestCount],
+          ["Service Preference", serviceType],
+          ["Preferred Location", preferredLocationName],
+          ["Additional Requirements", body.notes?.trim() || "None"],
+        ]),
         inboxLabel: "Catering Inbox",
       });
 

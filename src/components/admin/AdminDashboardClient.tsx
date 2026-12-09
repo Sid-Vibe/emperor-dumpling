@@ -477,11 +477,15 @@ export function AdminDashboardClient({
       label: "Catering, Social & Reviews",
       icon: <Send className="h-4 w-4" />,
     },
-    {
-      id: "catering-orders",
-      label: "Stripe Orders",
-      icon: <CreditCard className="h-4 w-4" />,
-    },
+    ...(process.env.NEXT_PUBLIC_ENABLE_STRIPE_CATERING === "true"
+      ? [
+          {
+            id: "catering-orders" as TabId,
+            label: "Stripe Orders",
+            icon: <CreditCard className="h-4 w-4" />,
+          },
+        ]
+      : []),
     {
       id: "media",
       label: `Media (${uploads.length})`,
@@ -2341,8 +2345,8 @@ export function AdminDashboardClient({
                     <p className="text-xs text-[#57534E]">
                       Email notifications:{" "}
                       {auth.emailNotificationsConfigured
-                        ? "Active (Resend API configured)"
-                        : "Not configured — submissions are stored here."}
+                        ? "Active — emailing fredc280@gmail.com, diwash.karki017@gmail.com"
+                        : "Saved in Admin Inbox (add RESEND_API_KEY in Vercel to also email fredc280@gmail.com & diwash.karki017@gmail.com)"}
                     </p>
                   </div>
                   <button
@@ -2392,6 +2396,17 @@ export function AdminDashboardClient({
                             {inq.notes}
                           </p>
                         )}
+                        {inq.emailStatusNote && (
+                          <p
+                            className={`mt-2 text-[11px] font-medium ${
+                              inq.emailDispatched
+                                ? "text-[#1D4730]"
+                                : "text-[#7C591A]"
+                            }`}
+                          >
+                            {inq.emailStatusNote}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -2427,6 +2442,17 @@ export function AdminDashboardClient({
                         {pe.notes && (
                           <p className="mt-2 border-t border-[#E4DBCD] pt-2 text-xs text-[#44403C]">
                             {pe.notes}
+                          </p>
+                        )}
+                        {pe.emailStatusNote && (
+                          <p
+                            className={`mt-2 text-[11px] font-medium ${
+                              pe.emailDispatched
+                                ? "text-[#1D4730]"
+                                : "text-[#7C591A]"
+                            }`}
+                          >
+                            {pe.emailStatusNote}
                           </p>
                         )}
                       </div>

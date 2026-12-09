@@ -149,15 +149,17 @@ export function PrivateEventInquiryForm({
         Exclusively at 688 8th Avenue · 2nd Floor
       </div>
       <h2 className="mt-3 font-serif-display text-3xl font-semibold text-[#1C1917]">
-        8th Ave Private Party Booking &amp; Deposits
+        {canPayOnline
+          ? "8th Ave Private Party Booking & Deposits"
+          : "8th Ave Private Party Inquiry"}
       </h2>
       <p className="mt-2 text-sm text-[#57534E]">
-        Private room events are hosted exclusively on our second floor in Times
-        Square (688 8th Ave). Pay a reservation deposit/package online or send
-        an inquiry first.
+        {canPayOnline
+          ? "Private room events are hosted exclusively on our second floor in Times Square (688 8th Ave). Pay a reservation deposit/package online or send an inquiry first."
+          : "Private room events are hosted exclusively on our second floor in Times Square (688 8th Ave). Share your event details below and our events team will follow up promptly."}
       </p>
 
-      {packages.length > 0 && (
+      {canPayOnline && (
         <div className="mt-5 inline-flex rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] p-1 text-xs font-semibold">
           <button
             type="button"

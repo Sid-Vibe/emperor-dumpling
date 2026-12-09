@@ -12,8 +12,8 @@ export const DEFAULT_CATERING_ORDER_CONFIG: CateringOrderConfig = {
   deliveryRadiusMiles: 5,
   taxRatePercent: 8.875,
   enableTipping: true,
-  notificationEmail1: "8ave@emperor-dumpling.com",
-  notificationEmail2: "",
+  notificationEmail1: "fredc280@gmail.com",
+  notificationEmail2: "diwash.karki017@gmail.com",
   cancellationPolicy:
     "Cancellation and refund policy to be finalized by store management. Contact the storefront directly for order adjustments or refund requests.",
   privateEventPackages: [

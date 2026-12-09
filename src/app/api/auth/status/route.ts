@@ -13,9 +13,7 @@ export async function GET() {
     authenticated,
     isDefaultDevPassword,
     productionConfigured: isProductionConfigured(),
-    emailNotificationsConfigured: Boolean(
-      process.env.RESEND_API_KEY && process.env.CATERING_NOTIFICATION_EMAIL
-    ),
+    emailNotificationsConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
     isEphemeralServerless: isEphemeralServerless(),
   });
 }

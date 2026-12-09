@@ -7,6 +7,7 @@ import {
   savePrivateEventInquiry,
 } from "@/lib/cms-store";
 import {
+  buildInquiryEmailHtml,
   dispatchNotificationEmail,
   isSpamSubmission,
 } from "@/lib/email-and-spam";
@@ -66,7 +67,11 @@ export async function POST(request: Request) {
 
     const { emailDispatched, emailStatusNote } =
       await dispatchNotificationEmail({
-        targetEmail: timesSquare?.email,
+        targetEmail: [
+          timesSquare?.email || "",
+          content.catering.orderConfig?.notificationEmail1 || "",
+          content.catering.orderConfig?.notificationEmail2 || "",
+        ],
         replyTo: email,
         subject: `8th Ave Private Party Inquiry: ${customerName} (${occasion}, ${guestCount} guests)`,
         text: [
@@ -79,6 +84,16 @@ export async function POST(request: Request) {
           `Occasion: ${occasion}`,
           `Additional Requirements: ${body.notes?.trim() || "None"}`,
         ].join("\n"),
+        html: buildInquiryEmailHtml("8th Ave Private Party Inquiry", [
+          ["Venue", "Times Square — 688 8th Avenue (2nd Floor Private Event Space)"],
+          ["Customer Name", customerName],
+          ["Email", email],
+          ["Phone", phone],
+          ["Event Date & Time", eventDateTime],
+          ["Estimated Guests", guestCount],
+          ["Occasion", occasion],
+          ["Additional Requirements", body.notes?.trim() || "None"],
+        ]),
         inboxLabel: "Private Events Inbox",
       });
 
