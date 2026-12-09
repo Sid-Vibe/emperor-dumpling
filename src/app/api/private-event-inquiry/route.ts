@@ -8,6 +8,7 @@ import {
 } from "@/lib/cms-store";
 import {
   buildInquiryEmailHtml,
+  clampText,
   dispatchNotificationEmail,
   isSpamSubmission,
 } from "@/lib/email-and-spam";
@@ -43,12 +44,13 @@ export async function POST(request: Request) {
       });
     }
 
-    const customerName = (body.customerName || "").trim();
-    const email = (body.email || "").trim();
-    const phone = (body.phone || "").trim();
-    const eventDateTime = (body.eventDateTime || "").trim();
-    const guestCount = (body.guestCount || "").trim();
-    const occasion = (body.occasion || "Private Party").trim();
+    const customerName = clampText(body.customerName, 120);
+    const email = clampText(body.email, 160);
+    const phone = clampText(body.phone, 40);
+    const eventDateTime = clampText(body.eventDateTime, 120);
+    const guestCount = clampText(body.guestCount, 40);
+    const occasion = clampText(body.occasion, 120) || "Private Party";
+    const notes = clampText(body.notes, 3000);
 
     if (!customerName || !email || !phone || !eventDateTime || !guestCount) {
       return NextResponse.json(
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
           `Event Date & Time: ${eventDateTime}`,
           `Estimated Guests: ${guestCount}`,
           `Occasion: ${occasion}`,
-          `Additional Requirements: ${body.notes?.trim() || "None"}`,
+          `Additional Requirements: ${notes || "None"}`,
         ].join("\n"),
         html: buildInquiryEmailHtml("8th Ave Private Party Inquiry", [
           ["Venue", "Times Square — 688 8th Avenue (2nd Floor Private Event Space)"],
@@ -92,7 +94,7 @@ export async function POST(request: Request) {
           ["Event Date & Time", eventDateTime],
           ["Estimated Guests", guestCount],
           ["Occasion", occasion],
-          ["Additional Requirements", body.notes?.trim() || "None"],
+          ["Additional Requirements", notes || "None"],
         ]),
         inboxLabel: "Private Events Inbox",
       });
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
       eventDateTime,
       guestCount,
       occasion,
-      notes: (body.notes || "").trim(),
+      notes,
       emailDispatched,
       emailStatusNote,
     };

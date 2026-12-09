@@ -3,6 +3,11 @@ export const DEFAULT_INQUIRY_RECIPIENTS = [
   "diwash.karki017@gmail.com",
 ];
 
+export function clampText(value: unknown, maxLength: number): string {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, maxLength);
+}
+
 export function isSpamSubmission(body: {
   website?: string;
   _hp?: string;

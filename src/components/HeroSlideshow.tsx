@@ -98,6 +98,15 @@ export function HeroSlideshow({
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setPaused(true);
+    }
+  }, []);
+
+  useEffect(() => {
     if (paused) return;
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % slides.length);

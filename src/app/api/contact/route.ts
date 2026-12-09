@@ -7,6 +7,7 @@ import {
   saveContactInquiry,
 } from "@/lib/cms-store";
 import {
+  clampText,
   dispatchNotificationEmail,
   isSpamSubmission,
 } from "@/lib/email-and-spam";
@@ -41,12 +42,12 @@ export async function POST(request: Request) {
       });
     }
 
-    const name = (body.name || "").trim();
-    const email = (body.email || "").trim();
-    const phone = (body.phone || "").trim();
-    const preferredLocationSlug = (body.preferredLocationSlug || "").trim();
-    const subject = (body.subject || "General Inquiry").trim();
-    const message = (body.message || "").trim();
+    const name = clampText(body.name, 120);
+    const email = clampText(body.email, 160);
+    const phone = clampText(body.phone, 40);
+    const preferredLocationSlug = clampText(body.preferredLocationSlug, 80);
+    const subject = clampText(body.subject, 180) || "General Inquiry";
+    const message = clampText(body.message, 3000);
 
     if (!name || !email || !message) {
       return NextResponse.json(

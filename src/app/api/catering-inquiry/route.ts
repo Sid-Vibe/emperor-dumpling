@@ -8,6 +8,7 @@ import {
 } from "@/lib/cms-store";
 import {
   buildInquiryEmailHtml,
+  clampText,
   dispatchNotificationEmail,
   isSpamSubmission,
 } from "@/lib/email-and-spam";
@@ -45,13 +46,15 @@ export async function POST(request: Request) {
       });
     }
 
-    const customerName = (body.customerName || "").trim();
-    const email = (body.email || "").trim();
-    const phone = (body.phone || "").trim();
-    const eventDateTime = (body.eventDateTime || "").trim();
-    const guestCount = (body.guestCount || "").trim();
-    const serviceType = (body.serviceType || "Flexible").trim();
-    const preferredLocationSlug = (body.preferredLocationSlug || "").trim();
+    const customerName = clampText(body.customerName, 120);
+    const companyName = clampText(body.companyName, 160);
+    const email = clampText(body.email, 160);
+    const phone = clampText(body.phone, 40);
+    const eventDateTime = clampText(body.eventDateTime, 120);
+    const guestCount = clampText(body.guestCount, 40);
+    const serviceType = clampText(body.serviceType, 60) || "Flexible";
+    const preferredLocationSlug = clampText(body.preferredLocationSlug, 80);
+    const notes = clampText(body.notes, 3000);
 
     if (!customerName || !email || !phone || !eventDateTime || !guestCount) {
       return NextResponse.json(
@@ -82,25 +85,25 @@ export async function POST(request: Request) {
         subject: `New Catering Inquiry: ${customerName} (${guestCount} guests) — ${preferredLocationName}`,
         text: [
           `Customer Name: ${customerName}`,
-          `Company: ${body.companyName?.trim() || "N/A"}`,
+          `Company: ${companyName || "N/A"}`,
           `Email: ${email}`,
           `Phone: ${phone}`,
           `Event Date & Time: ${eventDateTime}`,
           `Estimated Guests: ${guestCount}`,
           `Service Preference: ${serviceType}`,
           `Preferred Location: ${preferredLocationName}`,
-          `Additional Requirements: ${body.notes?.trim() || "None"}`,
+          `Additional Requirements: ${notes || "None"}`,
         ].join("\n"),
         html: buildInquiryEmailHtml("New Catering Inquiry", [
           ["Customer Name", customerName],
-          ["Company", body.companyName?.trim() || "N/A"],
+          ["Company", companyName || "N/A"],
           ["Email", email],
           ["Phone", phone],
           ["Event Date & Time", eventDateTime],
           ["Estimated Guests", guestCount],
           ["Service Preference", serviceType],
           ["Preferred Location", preferredLocationName],
-          ["Additional Requirements", body.notes?.trim() || "None"],
+          ["Additional Requirements", notes || "None"],
         ]),
         inboxLabel: "Catering Inbox",
       });
@@ -109,7 +112,7 @@ export async function POST(request: Request) {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       customerName,
-      companyName: (body.companyName || "").trim(),
+      companyName,
       email,
       phone,
       eventDateTime,
@@ -117,7 +120,7 @@ export async function POST(request: Request) {
       serviceType,
       preferredLocationSlug: location?.slug || "any",
       preferredLocationName,
-      notes: (body.notes || "").trim(),
+      notes,
       emailDispatched,
       emailStatusNote,
     };

@@ -8,6 +8,7 @@ import {
   saveResumeFile,
 } from "@/lib/cms-store";
 import {
+  clampText,
   dispatchNotificationEmail,
   isSpamSubmission,
 } from "@/lib/email-and-spam";
@@ -35,15 +36,16 @@ export async function POST(request: Request) {
       });
     }
 
-    const fullName = String(formData.get("fullName") || "").trim();
-    const phone = String(formData.get("phone") || "").trim();
-    const email = String(formData.get("email") || "").trim();
-    const position = String(formData.get("position") || "").trim();
-    const preferredLocationSlug = String(
-      formData.get("preferredLocationSlug") || ""
-    ).trim();
-    const availability = String(formData.get("availability") || "").trim();
-    const experience = String(formData.get("experience") || "").trim();
+    const fullName = clampText(formData.get("fullName"), 120);
+    const phone = clampText(formData.get("phone"), 40);
+    const email = clampText(formData.get("email"), 160);
+    const position = clampText(formData.get("position"), 120);
+    const preferredLocationSlug = clampText(
+      formData.get("preferredLocationSlug"),
+      80
+    );
+    const availability = clampText(formData.get("availability"), 120);
+    const experience = clampText(formData.get("experience"), 3000);
     const resumeEntry = formData.get("resume");
 
     if (!fullName || !phone || !email || !position || !availability) {
