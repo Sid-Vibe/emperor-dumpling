@@ -288,11 +288,17 @@ export async function getPublishedContent(options?: {
 }
 
 export async function getDraftContent(): Promise<SiteContent> {
-  await ensureSeeded();
   if (isPostgresConfigured()) {
-    const doc = await pgGetDoc<SiteContent>("draft");
-    return withCateringDefaults(doc ?? INITIAL_SITE_CONTENT);
+    try {
+      await ensureSeeded();
+      const doc = await pgGetDoc<SiteContent>("draft");
+      return withCateringDefaults(doc ?? INITIAL_SITE_CONTENT);
+    } catch (err) {
+      console.error("[CMS] Postgres draft read failed; using fallback:", err);
+      return lastKnownPublished ?? withCateringDefaults(INITIAL_SITE_CONTENT);
+    }
   }
+  await ensureSeeded();
   const p = getPaths();
   return withCateringDefaults(
     (await readJsonFile<SiteContent>(p.draftPath)) ?? INITIAL_SITE_CONTENT
@@ -399,28 +405,34 @@ export async function publishDraftContent(
 export async function listHistorySnapshots(): Promise<
   Array<{ id: string; createdAt: string; note: string; version: number }>
 > {
-  await ensureSeeded();
   if (isPostgresConfigured()) {
-    const db = getPostgresPool();
-    const res = await db.query<{
-      id: string;
-      created_at: Date | string;
-      note: string;
-      version: number;
-    }>(
-      `SELECT id, created_at, note, version FROM cms_history_snapshots ORDER BY created_at DESC`
-    );
-    return res.rows.map((r) => ({
-      id: r.id,
-      createdAt:
-        r.created_at instanceof Date
-          ? r.created_at.toISOString()
-          : String(r.created_at),
-      note: r.note,
-      version: r.version ?? 1,
-    }));
+    try {
+      await ensureSeeded();
+      const db = getPostgresPool();
+      const res = await db.query<{
+        id: string;
+        created_at: Date | string;
+        note: string;
+        version: number;
+      }>(
+        `SELECT id, created_at, note, version FROM cms_history_snapshots ORDER BY created_at DESC`
+      );
+      return res.rows.map((r) => ({
+        id: r.id,
+        createdAt:
+          r.created_at instanceof Date
+            ? r.created_at.toISOString()
+            : String(r.created_at),
+        note: r.note,
+        version: r.version ?? 1,
+      }));
+    } catch (err) {
+      console.error("[CMS] Postgres history read failed; using fallback:", err);
+      return [];
+    }
   }
 
+  await ensureSeeded();
   const p = getPaths();
   const files = (await fs.readdir(p.historyDir))
     .filter((f) => f.endsWith(".json"))
@@ -477,27 +489,33 @@ export async function restoreSnapshotToDraft(
 export async function getUploadsList(): Promise<
   Array<{ filename: string; url: string; sizeBytes: number; uploadedAt: string }>
 > {
-  await ensureSeeded();
   if (isPostgresConfigured()) {
-    const db = getPostgresPool();
-    const res = await db.query<{
-      filename: string;
-      size_bytes: number;
-      uploaded_at: Date | string;
-    }>(
-      `SELECT filename, size_bytes, uploaded_at FROM cms_files WHERE category = 'upload' ORDER BY uploaded_at DESC`
-    );
-    return res.rows.map((r) => ({
-      filename: r.filename,
-      url: `/api/media/${encodeURIComponent(r.filename)}`,
-      sizeBytes: Number(r.size_bytes) || 0,
-      uploadedAt:
-        r.uploaded_at instanceof Date
-          ? r.uploaded_at.toISOString()
-          : String(r.uploaded_at),
-    }));
+    try {
+      await ensureSeeded();
+      const db = getPostgresPool();
+      const res = await db.query<{
+        filename: string;
+        size_bytes: number;
+        uploaded_at: Date | string;
+      }>(
+        `SELECT filename, size_bytes, uploaded_at FROM cms_files WHERE category = 'upload' ORDER BY uploaded_at DESC`
+      );
+      return res.rows.map((r) => ({
+        filename: r.filename,
+        url: `/api/media/${encodeURIComponent(r.filename)}`,
+        sizeBytes: Number(r.size_bytes) || 0,
+        uploadedAt:
+          r.uploaded_at instanceof Date
+            ? r.uploaded_at.toISOString()
+            : String(r.uploaded_at),
+      }));
+    } catch (err) {
+      console.error("[CMS] Postgres uploads read failed; using fallback:", err);
+      return [];
+    }
   }
 
+  await ensureSeeded();
   const p = getPaths();
   const files = await fs.readdir(p.uploadsDir);
   const results: Array<{
