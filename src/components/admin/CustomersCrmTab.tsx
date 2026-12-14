@@ -75,36 +75,107 @@ export function CustomersCrmTab({
     fetchCustomers();
   }, [fetchCustomers]);
 
+  const sendCsvBatch = async (
+    blob: Blob,
+    filename: string,
+    mode: string
+  ): Promise<{ importedCount: number; totalCustomers: number }> => {
+    const fd = new FormData();
+    fd.set("file", blob, filename);
+    fd.set("mode", mode);
+    const res = await fetch("/api/cms/customers", {
+      method: "POST",
+      body: fd,
+    });
+    const rawText = await res.text();
+    let json: {
+      ok?: boolean;
+      importedCount?: number;
+      totalCustomers?: number;
+      error?: string;
+    } = {};
+    try {
+      json = JSON.parse(rawText);
+    } catch {
+      json = {};
+    }
+    if (!res.ok) {
+      throw new Error(
+        json.error || `CSV import failed (HTTP ${res.status}).`
+      );
+    }
+    return {
+      importedCount: json.importedCount ?? 0,
+      totalCustomers: json.totalCustomers ?? 0,
+    };
+  };
+
   const handleCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setImporting(true);
     setStatusMsg("");
     try {
-      const fd = new FormData();
-      fd.set("file", file);
-      fd.set("mode", importMode);
-      const res = await fetch("/api/cms/customers", {
-        method: "POST",
-        body: fd,
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        importedCount?: number;
-        totalCustomers?: number;
-        error?: string;
-      };
-      if (!res.ok) {
-        setStatusMsg(json.error || "CSV import failed.");
-      } else {
+      if (file.size > 3.5 * 1024 * 1024) {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) {
+          throw new Error("CSV file appears empty or missing header row.");
+        }
+        const header = lines[0];
+        const maxChunkBytes = 2_500_000;
+        const chunks: string[] = [];
+        let currentRows: string[] = [];
+        let currentBytes = header.length + 1;
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i];
+          if (
+            currentRows.length > 0 &&
+            currentBytes + line.length + 1 > maxChunkBytes
+          ) {
+            chunks.push([header, ...currentRows].join("\n"));
+            currentRows = [];
+            currentBytes = header.length + 1;
+          }
+          currentRows.push(line);
+          currentBytes += line.length + 1;
+        }
+        if (currentRows.length > 0) {
+          chunks.push([header, ...currentRows].join("\n"));
+        }
+
+        let totalImported = 0;
+        let finalTotal = 0;
+        for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+          setStatusMsg(
+            `Importing batch ${cIdx + 1} of ${chunks.length}...`
+          );
+          const batchMode = cIdx === 0 ? importMode : "merge";
+          const res = await sendCsvBatch(
+            new Blob([chunks[cIdx]], { type: "text/csv" }),
+            file.name,
+            batchMode
+          );
+          totalImported += res.importedCount;
+          finalTotal = res.totalCustomers;
+        }
         setStatusMsg(
-          `Imported ${json.importedCount?.toLocaleString()} rows (${json.totalCustomers?.toLocaleString()} total contacts stored).`
+          `Imported ${totalImported.toLocaleString()} rows (${finalTotal.toLocaleString()} total contacts stored).`
         );
-        setPage(1);
-        await fetchCustomers();
+      } else {
+        const res = await sendCsvBatch(file, file.name, importMode);
+        setStatusMsg(
+          `Imported ${res.importedCount.toLocaleString()} rows (${res.totalCustomers.toLocaleString()} total contacts stored).`
+        );
       }
-    } catch {
-      setStatusMsg("Network error during CSV import.");
+      setPage(1);
+      await fetchCustomers();
+    } catch (err) {
+      setStatusMsg(
+        err instanceof Error
+          ? err.message
+          : "Network error during CSV import."
+      );
     } finally {
       setImporting(false);
       e.target.value = "";

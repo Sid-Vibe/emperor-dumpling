@@ -36,7 +36,8 @@ export async function PUT(request: Request) {
     }
     const saved = await saveDraftContent(body.content);
     return NextResponse.json({ draft: saved });
-  } catch {
+  } catch (err) {
+    console.error("[CMS Content PUT]", err);
     return NextResponse.json(
       { error: "Failed to save draft content." },
       { status: 500 }

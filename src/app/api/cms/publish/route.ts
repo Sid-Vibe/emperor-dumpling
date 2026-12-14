@@ -44,7 +44,8 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(result);
-  } catch {
+  } catch (err) {
+    console.error("[CMS Publish POST]", err);
     return NextResponse.json(
       { error: "Failed to publish changes." },
       { status: 500 }

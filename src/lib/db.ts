@@ -8,9 +8,26 @@ let sharedPool: Pool | null = null;
 export function getDatabaseUrl(): string {
   return (
     process.env.POSTGRES_URL?.trim() ||
+    process.env.POSTGRES_PRISMA_URL?.trim() ||
     process.env.DATABASE_URL?.trim() ||
     ""
   );
+}
+
+/**
+ * Strips sslmode query params so pg's Pool ssl config controls TLS cleanly
+ * (prevents pg-connection-string verify-full from rejecting Supabase pooler certs).
+ */
+export function sanitizePgConnectionString(rawUrl: string): string {
+  if (!rawUrl) return "";
+  try {
+    const parsed = new URL(rawUrl);
+    parsed.searchParams.delete("sslmode");
+    parsed.searchParams.delete("uselibpqcompat");
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
 }
 
 /**
@@ -25,17 +42,18 @@ export function isPostgresConfigured(): boolean {
  */
 export function getPostgresPool(): Pool {
   if (!sharedPool) {
-    const connectionString = getDatabaseUrl();
+    const rawUrl = getDatabaseUrl();
+    const isLocal =
+      rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1");
+    const connectionString = isLocal
+      ? rawUrl
+      : sanitizePgConnectionString(rawUrl);
     sharedPool = new Pool({
       connectionString,
       max: 5,
-      connectionTimeoutMillis: 4000,
+      connectionTimeoutMillis: 8000,
       idleTimeoutMillis: 15000,
-      ssl:
-        connectionString.includes("localhost") ||
-        connectionString.includes("127.0.0.1")
-          ? undefined
-          : { rejectUnauthorized: false },
+      ssl: isLocal ? undefined : { rejectUnauthorized: false },
     });
   }
   return sharedPool;
