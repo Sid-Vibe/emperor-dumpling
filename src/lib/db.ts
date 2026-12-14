@@ -29,6 +29,8 @@ export function getPostgresPool(): Pool {
     sharedPool = new Pool({
       connectionString,
       max: 5,
+      connectionTimeoutMillis: 4000,
+      idleTimeoutMillis: 15000,
       ssl:
         connectionString.includes("localhost") ||
         connectionString.includes("127.0.0.1")

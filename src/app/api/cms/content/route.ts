@@ -13,7 +13,7 @@ export async function GET() {
   }
   const [draft, published] = await Promise.all([
     getDraftContent(),
-    getPublishedContent(),
+    getPublishedContent({ bypassCache: true }),
   ]);
   return NextResponse.json({ draft, published });
 }

@@ -12,7 +12,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const [published, draft] = await Promise.all([
-    getPublishedContent(),
+    getPublishedContent({ bypassCache: true }),
     getDraftContent(),
   ]);
   const backup = {

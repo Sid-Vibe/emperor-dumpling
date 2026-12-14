@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { isAuthenticatedAdmin } from "@/lib/auth";
 import { publishDraftContent, saveDraftContent } from "@/lib/cms-store";
 import type { SiteContent } from "@/lib/types";
@@ -28,7 +28,8 @@ export async function POST(request: Request) {
 
     const result = await publishDraftContent(note);
 
-    // Revalidate all public pages immediately
+    // Revalidate all cached data and public pages immediately
+    revalidateTag("cms-published", { expire: 0 });
     revalidatePath("/", "layout");
     revalidatePath("/menu");
     revalidatePath("/locations");

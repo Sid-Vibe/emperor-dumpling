@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { INITIAL_SITE_CONTENT } from "./default-content";
 import {
   DEFAULT_CATERING_ORDER_CONFIG,
@@ -18,6 +19,8 @@ import type {
 } from "./types";
 
 let cmsSchemaReady = false;
+let cmsSeededInProcess = false;
+let lastKnownPublished: SiteContent | null = null;
 
 const UPLOAD_MIME_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -200,17 +203,29 @@ async function writeJsonAtomic(filePath: string, data: unknown): Promise<void> {
 
 export async function ensureSeeded(): Promise<void> {
   if (isPostgresConfigured()) {
+    if (cmsSeededInProcess) return;
     await ensurePostgresCmsSchema();
     const db = getPostgresPool();
-    const initialJson = JSON.stringify(INITIAL_SITE_CONTENT);
-    await db.query(
-      `INSERT INTO cms_documents (doc_key, data) VALUES ('published', $1::jsonb) ON CONFLICT (doc_key) DO NOTHING`,
-      [initialJson]
+    const existingRes = await db.query<{ doc_key: string }>(
+      `SELECT doc_key FROM cms_documents WHERE doc_key IN ('published', 'draft')`
     );
-    await db.query(
-      `INSERT INTO cms_documents (doc_key, data) VALUES ('draft', $1::jsonb) ON CONFLICT (doc_key) DO NOTHING`,
-      [initialJson]
-    );
+    const existingKeys = new Set(existingRes.rows.map((r) => r.doc_key));
+    if (!existingKeys.has("published") || !existingKeys.has("draft")) {
+      const initialJson = JSON.stringify(INITIAL_SITE_CONTENT);
+      if (!existingKeys.has("published")) {
+        await db.query(
+          `INSERT INTO cms_documents (doc_key, data) VALUES ('published', $1::jsonb) ON CONFLICT (doc_key) DO NOTHING`,
+          [initialJson]
+        );
+      }
+      if (!existingKeys.has("draft")) {
+        await db.query(
+          `INSERT INTO cms_documents (doc_key, data) VALUES ('draft', $1::jsonb) ON CONFLICT (doc_key) DO NOTHING`,
+          [initialJson]
+        );
+      }
+    }
+    cmsSeededInProcess = true;
     return;
   }
 
@@ -229,12 +244,43 @@ export async function ensureSeeded(): Promise<void> {
   }
 }
 
-export async function getPublishedContent(): Promise<SiteContent> {
-  await ensureSeeded();
-  if (isPostgresConfigured()) {
-    const doc = await pgGetDoc<SiteContent>("published");
-    return withCateringDefaults(doc ?? INITIAL_SITE_CONTENT);
+async function fetchPostgresPublishedUncached(): Promise<SiteContent> {
+  await ensurePostgresCmsSchema();
+  const existing = await pgGetDoc<SiteContent>("published");
+  if (existing) {
+    cmsSeededInProcess = true;
+    return withCateringDefaults(existing);
   }
+  await ensureSeeded();
+  const seeded = await pgGetDoc<SiteContent>("published");
+  return withCateringDefaults(seeded ?? INITIAL_SITE_CONTENT);
+}
+
+const getCachedPostgresPublished = unstable_cache(
+  fetchPostgresPublishedUncached,
+  ["cms-published-content"],
+  {
+    tags: ["cms-published"],
+    revalidate: 3600,
+  }
+);
+
+export async function getPublishedContent(options?: {
+  bypassCache?: boolean;
+}): Promise<SiteContent> {
+  if (isPostgresConfigured()) {
+    try {
+      const result = options?.bypassCache
+        ? await fetchPostgresPublishedUncached()
+        : await getCachedPostgresPublished();
+      lastKnownPublished = result;
+      return result;
+    } catch (err) {
+      console.error("[CMS] Postgres published read failed; using fallback:", err);
+      return lastKnownPublished ?? withCateringDefaults(INITIAL_SITE_CONTENT);
+    }
+  }
+  await ensureSeeded();
   const p = getPaths();
   return withCateringDefaults(
     (await readJsonFile<SiteContent>(p.publishedPath)) ?? INITIAL_SITE_CONTENT
@@ -274,7 +320,7 @@ export async function publishDraftContent(
   note = "Published from Admin CMS"
 ): Promise<{ published: SiteContent; snapshotId: string }> {
   await ensureSeeded();
-  const currentPublished = await getPublishedContent();
+  const currentPublished = await getPublishedContent({ bypassCache: true });
   const draft = await getDraftContent();
 
   // Save previous published state to history before overwriting
@@ -313,6 +359,12 @@ export async function publishDraftContent(
     );
     await pgSetDoc("published", nextPublished);
     await pgSetDoc("draft", nextPublished);
+    lastKnownPublished = nextPublished;
+    try {
+      revalidateTag("cms-published", { expire: 0 });
+    } catch {
+      // Outside Next.js request context
+    }
     return { published: nextPublished, snapshotId };
   }
 
@@ -531,22 +583,28 @@ export async function deleteUploadedImage(filename: string): Promise<boolean> {
 export async function readUploadedImage(
   filename: string
 ): Promise<{ buffer: Buffer; contentType: string } | null> {
-  await ensureSeeded();
   const safeName = path.basename(filename);
   if (isPostgresConfigured()) {
-    const db = getPostgresPool();
-    const res = await db.query<{ data: Buffer; content_type: string }>(
-      `SELECT data, content_type FROM cms_files WHERE category = 'upload' AND filename = $1 LIMIT 1`,
-      [safeName]
-    );
-    const row = res.rows[0];
-    if (!row) return null;
-    return {
-      buffer: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
-      contentType: row.content_type || getMimeType(safeName, UPLOAD_MIME_TYPES),
-    };
+    try {
+      await ensureSeeded();
+      const db = getPostgresPool();
+      const res = await db.query<{ data: Buffer; content_type: string }>(
+        `SELECT data, content_type FROM cms_files WHERE category = 'upload' AND filename = $1 LIMIT 1`,
+        [safeName]
+      );
+      const row = res.rows[0];
+      if (!row) return null;
+      return {
+        buffer: Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data),
+        contentType: row.content_type || getMimeType(safeName, UPLOAD_MIME_TYPES),
+      };
+    } catch (err) {
+      console.error("[CMS] Postgres media read failed:", err);
+      return null;
+    }
   }
 
+  await ensureSeeded();
   const p = getPaths();
   const fullPath = path.join(p.uploadsDir, safeName);
   try {
@@ -561,11 +619,19 @@ export async function readUploadedImage(
 }
 
 async function listDocArray<T>(docKey: string, filePath: string): Promise<T[]> {
-  await ensureSeeded();
   if (isPostgresConfigured()) {
-    const items = await pgGetDoc<T[]>(docKey);
-    return Array.isArray(items) ? items : [];
+    try {
+      await ensureSeeded();
+      const items = await pgGetDoc<T[]>(docKey);
+      return Array.isArray(items) ? items : [];
+    } catch (err) {
+      console.error(
+        `[CMS] Postgres read failed for "${docKey}", using local fallback:`,
+        err
+      );
+    }
   }
+  await ensureDirs();
   const items = await readJsonFile<T[]>(filePath);
   return Array.isArray(items) ? items : [];
 }
@@ -576,12 +642,25 @@ async function prependDocArray<T>(
   item: T,
   maxItems: number
 ): Promise<void> {
-  const existing = await listDocArray<T>(docKey, filePath);
-  const updated = [item, ...existing].slice(0, maxItems);
   if (isPostgresConfigured()) {
-    await pgSetDoc(docKey, updated);
-    return;
+    try {
+      await ensureSeeded();
+      const current = await pgGetDoc<T[]>(docKey);
+      const existing = Array.isArray(current) ? current : [];
+      const updated = [item, ...existing].slice(0, maxItems);
+      await pgSetDoc(docKey, updated);
+      return;
+    } catch (err) {
+      console.error(
+        `[CMS] Postgres inquiry write failed for "${docKey}", saving to local fallback:`,
+        err
+      );
+    }
   }
+  await ensureDirs();
+  const fileItems = await readJsonFile<T[]>(filePath);
+  const existing = Array.isArray(fileItems) ? fileItems : [];
+  const updated = [item, ...existing].slice(0, maxItems);
   await writeJsonAtomic(filePath, updated);
 }
 
