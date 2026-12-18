@@ -15,6 +15,19 @@ export const metadata: Metadata = {
   },
   description:
     "Discover Housemade Dumplings, soup noodles, rice bowls, and customizable lunch boxes across five Manhattan NYC locations: Times Square, Herald Square, Chelsea, Midtown East, and Upper East Side.",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+      { url: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: [{ url: "/favicon.ico" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
