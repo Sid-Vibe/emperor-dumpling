@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
+import { buildAbsoluteTitle } from "@/lib/seo";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
 import { OrderTriggerButton } from "@/components/HeroOrderButton";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getActiveSiteContent();
   return {
-    title: content.story.seoTitle,
+    title: buildAbsoluteTitle(content.story.seoTitle),
     description: content.story.seoDescription,
     alternates: { canonical: "/our-story" },
   };

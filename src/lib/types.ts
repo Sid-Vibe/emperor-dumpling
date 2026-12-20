@@ -40,6 +40,7 @@ export interface LocationData {
   services: string[];
   nearbyLandmarks: string[]; // Only verified landmarks added by owner
   cateringNote: string;
+  introParagraph?: string;
   lunchBoxPricing: LunchBoxTiers;
   lunchSpecial: LunchSpecialOffer;
   seoTitle: string;

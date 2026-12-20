@@ -11,6 +11,13 @@ import {
 } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
 import {
+  buildAbsoluteTitle,
+  getOpeningHoursSpecification,
+  getSiteUrl,
+  normalizeSeoTitle,
+  toAbsoluteUrl,
+} from "@/lib/seo";
+import {
   formatPrice,
   getActivePromotions,
   getFullAddress,
@@ -33,11 +40,11 @@ export async function generateMetadata({
   if (!loc) return {};
 
   return {
-    title: loc.seoTitle,
+    title: buildAbsoluteTitle(loc.seoTitle),
     description: loc.seoDescription,
     alternates: { canonical: `/locations/${loc.slug}` },
     openGraph: {
-      title: loc.seoTitle,
+      title: normalizeSeoTitle(loc.seoTitle),
       description: loc.seoDescription,
       url: `/locations/${loc.slug}`,
     },
@@ -67,15 +74,26 @@ export default async function SingleLocationPage({
     .filter((c) => c.visible)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://emperor-dumpling.com";
+  const siteUrl = getSiteUrl();
+  const openingHoursSpecification = getOpeningHoursSpecification(location.slug);
 
   const localBusinessJsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: `${content.settings.brandName} — ${location.name}`,
     url: `${siteUrl}/locations/${location.slug}`,
+    image: toAbsoluteUrl(location.storePhotoUrl),
+    priceRange: "$10-$20",
     servesCuisine: "Chinese",
+    hasMenu: `${siteUrl}/menu`,
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: location.coordinates.lat,
+      longitude: location.coordinates.lng,
+    },
+    ...(openingHoursSpecification.length > 0
+      ? { openingHoursSpecification }
+      : {}),
     address: {
       "@type": "PostalAddress",
       streetAddress: location.address,
@@ -121,6 +139,12 @@ export default async function SingleLocationPage({
                 {getFullAddress(location)}
               </p>
 
+              {location.introParagraph?.trim() && (
+                <p className="mt-4 text-base leading-relaxed text-[#44403C]">
+                  {location.introParagraph}
+                </p>
+              )}
+
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href={location.orderingUrl}
@@ -151,8 +175,7 @@ export default async function SingleLocationPage({
                       Operating Hours
                     </p>
                     <p className="text-[#57534E]">
-                      {location.hours.trim() ||
-                        "Pending confirmation (editable in Admin)"}
+                      {location.hours.trim() || "See store hours"}
                     </p>
                     {location.holidayHours.trim() && (
                       <p className="mt-1 text-xs text-[#78716C]">
@@ -176,7 +199,7 @@ export default async function SingleLocationPage({
                         </a>
                       ) : (
                         <p className="text-[#57534E]">
-                          Pending confirmation (editable in Admin)
+                          Call store for details
                         </p>
                       )}
                     </div>
@@ -194,7 +217,7 @@ export default async function SingleLocationPage({
                         </a>
                       ) : (
                         <p className="text-[#57534E]">
-                          Pending confirmation (editable in Admin)
+                          info@emperor-dumpling.com
                         </p>
                       )}
                     </div>

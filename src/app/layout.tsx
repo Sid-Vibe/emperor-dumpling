@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { getPublishedContent } from "@/lib/cms-store";
+import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://emperor-dumpling.com";
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default:
-      "Emperor Dumpling | Housemade Dumplings & Chinese Fast-Casual in Manhattan, NYC",
+    default: "Emperor Dumpling | Housemade Dumplings in Manhattan, NYC",
     template: "%s | Emperor Dumpling",
   },
   description:
-    "Discover Housemade Dumplings, soup noodles, rice bowls, and customizable lunch boxes across five Manhattan NYC locations: Times Square, Herald Square, Chelsea, Midtown East, and Upper East Side.",
+    "Housemade dumplings, soup noodles and rice bowls at 5 Manhattan locations: Times Square, Herald Square, Chelsea, Midtown East and Upper East Side.",
   manifest: "/site.webmanifest",
   icons: {
     icon: [

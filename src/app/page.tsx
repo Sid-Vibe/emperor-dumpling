@@ -9,6 +9,11 @@ import {
   Star,
 } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
+import {
+  buildAbsoluteTitle,
+  getSiteUrl,
+  normalizeSeoTitle,
+} from "@/lib/seo";
 import { getActivePromotions, getFullAddress } from "@/lib/utils";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
@@ -27,13 +32,13 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getActiveSiteContent();
   return {
-    title: content.settings.defaultSeoTitle,
+    title: buildAbsoluteTitle(content.settings.defaultSeoTitle),
     description: content.settings.defaultSeoDescription,
     alternates: {
       canonical: "/",
     },
     openGraph: {
-      title: content.settings.defaultSeoTitle,
+      title: normalizeSeoTitle(content.settings.defaultSeoTitle),
       description: content.settings.defaultSeoDescription,
       url: "/",
     },
@@ -106,8 +111,7 @@ export default async function HomePage({
     },
   ];
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://emperor-dumpling.com";
+  const siteUrl = getSiteUrl();
 
   const orgJsonLd = {
     "@context": "https://schema.org",
@@ -116,15 +120,19 @@ export default async function HomePage({
     url: siteUrl,
     servesCuisine: "Chinese",
     description: content.settings.defaultSeoDescription,
+    hasMenu: `${siteUrl}/menu`,
     subOrganization: content.locations.map((loc) => ({
       "@type": "Restaurant",
       name: `${content.settings.brandName} — ${loc.name}`,
       url: `${siteUrl}/locations/${loc.slug}`,
+      servesCuisine: "Chinese",
+      hasMenu: `${siteUrl}/menu`,
       address: {
         "@type": "PostalAddress",
         streetAddress: loc.address,
         addressLocality: "New York",
         addressRegion: "NY",
+        ...(loc.zipCode ? { postalCode: loc.zipCode } : {}),
         addressCountry: "US",
       },
       ...(loc.phone ? { telephone: loc.phone } : {}),

@@ -33,8 +33,8 @@ function photoItem(
 }
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  version: 11,
-  updatedAt: "2026-12-04T00:00:00.000Z",
+  version: 12,
+  updatedAt: "2026-12-20T00:00:00.000Z",
   settings: {
     brandName: "Emperor Dumpling",
     tagline: "Housemade Dumplings. Authentic Chinese Flavors.",
@@ -50,9 +50,9 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     privacyPolicyContent:
       "Emperor Dumpling respects your privacy. Online ordering is fulfilled directly through each location's designated ordering platform (Toast or FrontEats) when you choose to place an order. If you use the optional 'Find Nearest Location' feature, your browser requests location permission solely to calculate distance to our five Manhattan storefronts; coordinates are processed in your browser and are not stored on our servers. Information submitted through our Catering Inquiry form is used exclusively to respond to your catering request.",
     defaultSeoTitle:
-      "Emperor Dumpling | Housemade Dumplings & Chinese Fast-Casual in Manhattan, NYC",
+      "Emperor Dumpling | Housemade Dumplings in Manhattan, NYC",
     defaultSeoDescription:
-      "Discover Housemade Dumplings, soup noodles, rice bowls, and customizable lunch boxes across five Manhattan NYC locations: Times Square, Herald Square, Chelsea, Midtown East, and Upper East Side.",
+      "Housemade dumplings, soup noodles and rice bowls at 5 Manhattan locations: Times Square, Herald Square, Chelsea, Midtown East and Upper East Side.",
   },
   homepage: {
     heroHeadline: "Housemade Dumplings. Authentic Chinese Flavors.",
@@ -126,7 +126,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         body: "From late nights on 8th Avenue in Times Square (plus our 2nd-floor private event dining room) to quick office lunches near Herald Square, Chelsea, Midtown East, and Upper East Side, every Emperor Dumpling location shares one commitment to warmth, speed, and flavor.",
       },
     ],
-    seoTitle: "Our Story | Housemade Dumplings in Manhattan | Emperor Dumpling",
+    seoTitle: "Our Story | Housemade Dumplings in NYC | Emperor Dumpling",
     seoDescription:
       "Discover how Emperor Dumpling hand-folds fresh housemade dumplings daily and serves authentic Chinese comfort food across five Manhattan dining rooms.",
   },
@@ -202,7 +202,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
     orderConfig: DEFAULT_CATERING_ORDER_CONFIG,
     cateringMenu: INITIAL_CATERING_MENU_ITEMS,
     seoTitle:
-      "Chinese Catering Manhattan NYC | Corporate Lunches & Events | Emperor Dumpling",
+      "Chinese & Corporate Catering in NYC | Emperor Dumpling",
     seoDescription:
       "Order Chinese catering in Manhattan from Emperor Dumpling. Ideal for corporate lunches, office meetings, private events, and holiday celebrations across NYC.",
   },
@@ -1376,6 +1376,8 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       nearbyLandmarks: ["Broadway & Theater District", "Midtown West"],
       cateringNote:
         "Serving Times Square offices, theaters, and Midtown West group orders.",
+      introParagraph:
+        "Emperor Dumpling Times Square is at 688 8th Ave, in the Theater District near Broadway and Midtown West. We're open daily from 10:00 AM to midnight, so you can stop by for lunch, before a show or after one. Order housemade dumplings, soup noodles, rice bowls and build-your-own lunch boxes, and get a free drink with our lunch special. Dine in, take out, or order online for delivery. Our private upstairs room hosts birthdays, family celebrations, corporate mixers and pre-theater dinners, and we cater for offices, theaters and group orders around Midtown West.",
       lunchBoxPricing: {
         classic: 12.5,
         deluxe: 14.5,
@@ -1391,7 +1393,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         confirmed: true,
       },
       seoTitle:
-        "Times Square (688 8th Ave) | Housemade Dumplings NYC | Emperor Dumpling",
+        "Chinese Restaurant Near Times Square | Emperor Dumpling",
       seoDescription:
         "Order Housemade Dumplings, soup noodles, rice bowls, and lunch boxes from Emperor Dumpling Times Square at 688 8th Ave, New York, NY 10036.",
     },
@@ -1405,7 +1407,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       zipCode: "10001",
       phone: "(646) 422-7128",
       email: "info@emperor-dumpling.com",
-      hours: "Daily 10:30 AM – 9:15 PM",
+      hours: "Daily 10:30 AM – 9:30 PM",
       holidayHours: "",
       orderingUrl:
         "https://emperordumpling6th.fronteats.com/#/pos/order/index?channelOrderingId=3",
@@ -1426,6 +1428,8 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       nearbyLandmarks: ["Herald Square", "Koreatown / 6th Ave Corridor"],
       cateringNote:
         "Convenient catering pickup and office delivery near Herald Square and 6th Avenue.",
+      introParagraph:
+        "Emperor Dumpling Herald Square is at 820 6th Ave, a few blocks from Herald Square and the Koreatown / 6th Ave corridor. We're open daily from 10:30 AM to 9:30 PM, serving housemade dumplings, soup noodles, rice bowls and build-your-own lunch boxes. Our lunch special comes with a free canned drink or spring water. Eat in, grab takeout, or order online for delivery. Planning for a group? We offer catering pickup and office delivery around Herald Square and 6th Avenue.",
       lunchBoxPricing: {
         classic: 10.99,
         deluxe: 11.99,
@@ -1441,7 +1445,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         confirmed: true,
       },
       seoTitle:
-        "Herald Square (820 6th Ave) | Dumplings Near Herald Square | Emperor Dumpling",
+        "Chinese Restaurant Near Herald Square & Koreatown",
       seoDescription:
         "Order Housemade Dumplings, customizable lunch boxes, and Chinese favorites from Emperor Dumpling Herald Square at 820 6th Ave, New York, NY 10001.",
     },
@@ -1479,6 +1483,8 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       ],
       cateringNote:
         "Fresh catering trays and boxed lunches for Chelsea studios, offices, and events.",
+      introParagraph:
+        "Emperor Dumpling Chelsea is at 293 7th Ave, about a 6-minute walk from Madison Square Garden and close to the Fashion Institute of Technology (FIT). We're open Monday to Saturday from 10:30 AM to 9:00 PM and Sunday from 10:30 AM to 8:30 PM. Come in for housemade dumplings, soup noodles, rice bowls and lunch boxes, with a free drink on our lunch special from 11:00 AM to 3:30 PM. Dine in, take out or order delivery, or book catering trays and boxed lunches for studios, offices and events in Chelsea.",
       lunchBoxPricing: {
         classic: 11.99,
         deluxe: 13.99,
@@ -1494,7 +1500,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         confirmed: true,
       },
       seoTitle:
-        "Chelsea (293 7th Ave) | Dumplings Chelsea NYC | Emperor Dumpling",
+        "Chinese Food in Chelsea Near Madison Square Garden",
       seoDescription:
         "Visit Emperor Dumpling Chelsea at 293 7th Ave, New York, NY 10001 for Housemade Dumplings, soup noodles, rice bowls, and online ordering.",
     },
@@ -1503,12 +1509,12 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       slug: "midtown-east",
       name: "Midtown East",
       neighborhoodTag: "3rd Ave & Midtown East",
-      address: "685 3rd Ave",
+      address: "685 3rd Ave, Store 104",
       cityState: "New York, NY",
       zipCode: "10017",
       phone: "(646) 398-8998",
       email: "3ave@emperor-dumpling.com",
-      hours: "Mon–Fri 10:30 AM – 9:00 PM · Sat–Sun 10:30 AM – 8:30 PM",
+      hours: "Mon–Fri 11:00 AM – 9:00 PM · Sat–Sun 11:00 AM – 8:30 PM",
       holidayHours: "",
       orderingUrl:
         "https://emperordumpling.fronteats.com/#/pos/order/index?channelOrderingId=3&mid=122583",
@@ -1518,7 +1524,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       googleReviewUrl: "https://g.page/r/CctWRmQUjsvQEAE/review",
       coordinates: { lat: 40.7515, lng: -73.9737 },
       storePhotoUrl: "/assets/stores/midtown-east.jpg",
-      storePhotoAlt: "Emperor Dumpling Midtown East storefront at 685 3rd Ave",
+      storePhotoAlt: "Emperor Dumpling Midtown East storefront at 685 3rd Ave, Store 104",
       services: [
         "Dine-In",
         "Takeout",
@@ -1529,6 +1535,8 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       nearbyLandmarks: ["3rd Avenue Corridor", "Midtown East Offices"],
       cateringNote:
         "Designed for Midtown East corporate lunches, team meetings, and 3rd Avenue commuters.",
+      introParagraph:
+        "Emperor Dumpling Midtown East is at 685 3rd Ave, Store 104, along the 3rd Avenue corridor and close to Midtown East offices. We're open daily from 11:00 AM, until 9:00 PM on weekdays and 8:30 PM on weekends. It's an easy stop for a quick Chinese lunch: housemade dumplings, soup noodles, rice bowls and lunch boxes, with a free drink on our lunch special from 11:00 AM to 3:30 PM. Dine in, take out or order delivery, and ask us about catering for corporate lunches and team meetings.",
       lunchBoxPricing: {
         classic: 11.99,
         deluxe: 13.99,
@@ -1544,9 +1552,9 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         confirmed: true,
       },
       seoTitle:
-        "Midtown East (685 3rd Ave) | Chinese Lunch Midtown Manhattan | Emperor Dumpling",
+        "Chinese Food in Midtown East, Manhattan | Emperor Dumpling",
       seoDescription:
-        "Order online from Emperor Dumpling Midtown East at 685 3rd Ave, New York, NY 10017. Housemade Dumplings, lunch specials, and corporate catering.",
+        "Order online from Emperor Dumpling Midtown East at 685 3rd Ave, Store 104, New York, NY 10017. Housemade Dumplings, lunch specials, and corporate catering.",
     },
     {
       id: "loc-upper-east-side",
@@ -1580,6 +1588,8 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       nearbyLandmarks: ["Museum Mile", "Madison Avenue"],
       cateringNote:
         "Neighborhood dine-in, takeout, and group catering on Madison Avenue.",
+      introParagraph:
+        "Emperor Dumpling Upper East Side is at 1396 Madison Ave, near Museum Mile. We're open Monday to Friday from 10:30 AM to 9:00 PM and weekends from 11:00 AM to 8:30 PM. Enjoy housemade dumplings, soup noodles, rice bowls and lunch boxes, with a free drink on our lunch special from 11:00 AM to 3:30 PM. Sit down for a neighborhood meal, pick up takeout, or order online for delivery. We also offer group catering on Madison Avenue.",
       lunchBoxPricing: {
         classic: 11.99,
         deluxe: 13.99,
@@ -1595,7 +1605,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         confirmed: true,
       },
       seoTitle:
-        "Upper East Side (1396 Madison Ave) | Chinese Food Upper East Side | Emperor Dumpling",
+        "Chinese Food on the Upper East Side | Emperor Dumpling",
       seoDescription:
         "Visit Emperor Dumpling Upper East Side at 1396 Madison Ave, New York, NY 10029 for Housemade Dumplings, noodles, rice bowls, and online ordering.",
     },

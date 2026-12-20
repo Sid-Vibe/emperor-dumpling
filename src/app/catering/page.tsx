@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Building2, MapPin, Users } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
+import { buildAbsoluteTitle } from "@/lib/seo";
 import { getAllStripeLocationStatuses } from "@/lib/stripe-config";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getActiveSiteContent();
   return {
-    title: content.catering.seoTitle,
+    title: buildAbsoluteTitle(content.catering.seoTitle),
     description: content.catering.seoDescription,
     alternates: { canonical: "/catering" },
   };

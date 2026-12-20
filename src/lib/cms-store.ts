@@ -65,11 +65,119 @@ function sanitizeSafeFilename(
   return `${Date.now()}-${base}${safeExt}`;
 }
 
+const LEGACY_SEO_DEFAULTS = {
+  defaultSeoTitle:
+    "Emperor Dumpling | Housemade Dumplings & Chinese Fast-Casual in Manhattan, NYC",
+  defaultSeoDescription:
+    "Discover Housemade Dumplings, soup noodles, rice bowls, and customizable lunch boxes across five Manhattan NYC locations: Times Square, Herald Square, Chelsea, Midtown East, and Upper East Side.",
+  storySeoTitle:
+    "Our Story | Housemade Dumplings in Manhattan | Emperor Dumpling",
+  cateringSeoTitle:
+    "Chinese Catering Manhattan NYC | Corporate Lunches & Events | Emperor Dumpling",
+  locationSeoTitles: {
+    "times-square":
+      "Times Square (688 8th Ave) | Housemade Dumplings NYC | Emperor Dumpling",
+    "herald-square":
+      "Herald Square (820 6th Ave) | Dumplings Near Herald Square | Emperor Dumpling",
+    chelsea: "Chelsea (293 7th Ave) | Dumplings Chelsea NYC | Emperor Dumpling",
+    "midtown-east":
+      "Midtown East (685 3rd Ave) | Chinese Lunch Midtown Manhattan | Emperor Dumpling",
+    "upper-east-side":
+      "Upper East Side (1396 Madison Ave) | Chinese Food Upper East Side | Emperor Dumpling",
+  } as Record<string, string>,
+};
+
 function withCateringDefaults(content: SiteContent): SiteContent {
+  const defaultLocationsBySlug = new Map(
+    INITIAL_SITE_CONTENT.locations.map((loc) => [loc.slug, loc])
+  );
+
+  const settings = {
+    ...content.settings,
+    defaultSeoTitle:
+      !content.settings.defaultSeoTitle?.trim() ||
+      content.settings.defaultSeoTitle === LEGACY_SEO_DEFAULTS.defaultSeoTitle
+        ? INITIAL_SITE_CONTENT.settings.defaultSeoTitle
+        : content.settings.defaultSeoTitle,
+    defaultSeoDescription:
+      !content.settings.defaultSeoDescription?.trim() ||
+      content.settings.defaultSeoDescription ===
+        LEGACY_SEO_DEFAULTS.defaultSeoDescription
+        ? INITIAL_SITE_CONTENT.settings.defaultSeoDescription
+        : content.settings.defaultSeoDescription,
+  };
+
+  const story = {
+    ...content.story,
+    seoTitle:
+      !content.story.seoTitle?.trim() ||
+      content.story.seoTitle === LEGACY_SEO_DEFAULTS.storySeoTitle
+        ? INITIAL_SITE_CONTENT.story.seoTitle
+        : content.story.seoTitle,
+  };
+
+  const locations = content.locations.map((loc) => {
+    const defaultLoc = defaultLocationsBySlug.get(loc.slug);
+    if (!defaultLoc) return loc;
+
+    const legacyTitle = LEGACY_SEO_DEFAULTS.locationSeoTitles[loc.slug];
+    let updated = {
+      ...loc,
+      introParagraph: loc.introParagraph?.trim()
+        ? loc.introParagraph
+        : defaultLoc.introParagraph,
+      seoTitle:
+        !loc.seoTitle?.trim() || (legacyTitle && loc.seoTitle === legacyTitle)
+          ? defaultLoc.seoTitle
+          : loc.seoTitle,
+    };
+
+    if (
+      loc.slug === "herald-square" &&
+      (loc.hours === "Daily 10:30 AM – 9:15 PM" ||
+        loc.hours === "Daily 10:30 AM - 9:15 PM")
+    ) {
+      updated = { ...updated, hours: defaultLoc.hours };
+    }
+
+    if (loc.slug === "midtown-east") {
+      if (
+        loc.hours === "Mon–Fri 10:30 AM – 9:00 PM · Sat–Sun 10:30 AM – 8:30 PM"
+      ) {
+        updated = { ...updated, hours: defaultLoc.hours };
+      }
+      if (loc.address.trim() === "685 3rd Ave") {
+        updated = { ...updated, address: defaultLoc.address };
+      }
+      if (
+        loc.storePhotoAlt ===
+        "Emperor Dumpling Midtown East storefront at 685 3rd Ave"
+      ) {
+        updated = { ...updated, storePhotoAlt: defaultLoc.storePhotoAlt };
+      }
+      if (
+        loc.seoDescription ===
+        "Order online from Emperor Dumpling Midtown East at 685 3rd Ave, New York, NY 10017. Housemade Dumplings, lunch specials, and corporate catering."
+      ) {
+        updated = { ...updated, seoDescription: defaultLoc.seoDescription };
+      }
+    }
+
+    return updated;
+  });
+
   return {
     ...content,
+    settings,
+    story,
+    locations,
     catering: {
       ...content.catering,
+      seoTitle:
+        !content.catering.seoTitle?.trim() ||
+        content.catering.seoTitle === LEGACY_SEO_DEFAULTS.cateringSeoTitle
+          ? INITIAL_SITE_CONTENT.catering.seoTitle
+          : content.catering.seoTitle,
       orderConfig: {
         ...DEFAULT_CATERING_ORDER_CONFIG,
         ...(content.catering.orderConfig || {}),
@@ -258,7 +366,7 @@ async function fetchPostgresPublishedUncached(): Promise<SiteContent> {
 
 const getCachedPostgresPublished = unstable_cache(
   fetchPostgresPublishedUncached,
-  ["cms-published-content"],
+  ["cms-published-content-v2"],
   {
     tags: ["cms-published"],
     revalidate: 3600,

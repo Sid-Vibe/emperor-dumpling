@@ -1361,6 +1361,27 @@ export function AdminDashboardClient({
                   </div>
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider">
+                      Location Intro Paragraph
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={activeLocation.introParagraph || ""}
+                      onChange={(e) =>
+                        updateDraft((d) => ({
+                          ...d,
+                          locations: d.locations.map((l) =>
+                            l.slug === activeLocation.slug
+                              ? { ...l, introParagraph: e.target.value }
+                              : l
+                          ),
+                        }))
+                      }
+                      placeholder="Short branch-specific intro displayed under the address"
+                      className="mt-1 w-full border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider">
                       Location SEO Title
                     </label>
                     <input
