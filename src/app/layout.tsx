@@ -1,8 +1,23 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { getPublishedContent } from "@/lib/cms-store";
 import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-cormorant",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
 
 const siteUrl = getSiteUrl();
 
@@ -54,19 +69,10 @@ export default async function RootLayout({
   const validGaId = /^G-[A-Z0-9]+$/i.test(gaId) ? gaId : "";
 
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-        />
-      </head>
+    <html
+      lang="en"
+      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable}`}
+    >
       <body className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] selection:bg-[#8B1E1E] selection:text-white">
         {children}
         {validGaId && (

@@ -1,4 +1,5 @@
 import { Camera } from "lucide-react";
+import { toOptimizedImageUrl } from "@/lib/optimized-images";
 
 interface MediaFrameProps {
   src?: string;
@@ -23,7 +24,9 @@ export function MediaFrame({
   darkSurface = false,
   cropMode = "default",
 }: MediaFrameProps) {
-  if (src && src.trim()) {
+  const optimizedSrc = toOptimizedImageUrl(src?.trim());
+
+  if (optimizedSrc) {
     if (cropMode === "plate-circle") {
       return (
         <div
@@ -31,10 +34,11 @@ export function MediaFrame({
         >
           <div className="h-full aspect-square overflow-hidden rounded-full border border-[#DFD5C5] bg-white shadow-sm">
             <img
-              src={src}
+              src={optimizedSrc}
               alt={alt}
               loading={priority ? "eager" : "lazy"}
-              decoding={priority ? "sync" : "async"}
+              decoding="async"
+              fetchPriority={priority ? "high" : undefined}
               className="h-full w-full scale-[1.24] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.3]"
             />
           </div>
@@ -52,10 +56,11 @@ export function MediaFrame({
         className={`relative overflow-hidden bg-[#EAE2D5] ${aspectClass} ${className}`}
       >
         <img
-          src={src}
+          src={optimizedSrc}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
-          decoding={priority ? "sync" : "async"}
+          decoding="async"
+          fetchPriority={priority ? "high" : undefined}
           className={`h-full w-full object-cover transition-transform duration-700 ease-out ${scaleClass}`}
         />
       </div>

@@ -3,61 +3,66 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  HERO_LCP_IMAGE,
+  HERO_LCP_SRCSET,
+  toOptimizedImageUrl,
+} from "@/lib/optimized-images";
 import { OrderTriggerButton } from "./HeroOrderButton";
 
 const HERO_SLIDES = [
   {
-    src: "/assets/story/handmade-dumplings-craft.jpg",
+    src: "/assets/story/handmade-dumplings-craft.webp",
     alt: "Chef hand-folding housemade dumplings at Emperor Dumpling",
     label: "Handcrafted Daily · Housemade Dumplings",
   },
   {
-    src: "/assets/spothopper/food_groups/dumpling-trio2.jpg",
+    src: "/assets/spothopper/food_groups/dumpling-trio2.webp",
     alt: "Emperor Dumpling Housemade Dumplings Trio",
     label: "Steamed, Pan-Fried & Soup Dumplings",
   },
   {
-    src: "/assets/interiors/dine-in-hall-1.jpg",
+    src: "/assets/interiors/dine-in-hall-1.webp",
     alt: "Emperor Dumpling warm wood-paneled Manhattan dining room",
     label: "Welcoming Manhattan Dine-In & 2nd Floor Space",
   },
   {
-    src: "/assets/spothopper/food_groups/catering-spread-11.jpg",
+    src: "/assets/spothopper/food_groups/catering-spread-11.webp",
     alt: "Emperor Dumpling Corporate Catering Trays",
     label: "Corporate & Event Catering Trays",
   },
   {
-    src: "/assets/spothopper/food_groups/dim-sum-steamer-baskets1.jpg",
+    src: "/assets/spothopper/food_groups/dim-sum-steamer-baskets1.webp",
     alt: "Emperor Dumpling Bamboo Steamer Dim Sum Baskets",
     label: "Steamed Dim Sum & Soup Pork Buns",
   },
   {
-    src: "/assets/spothopper/food_groups/noodle-soups1.jpg",
+    src: "/assets/spothopper/food_groups/noodle-soups1.webp",
     alt: "Taiwanese Beef Noodle and Hong Kong Wonton Noodle Soup",
     label: "Taiwanese Beef & Wonton Noodle Soups",
   },
   {
-    src: "/assets/interiors/dine-in-hall-2.jpg",
+    src: "/assets/interiors/dine-in-hall-2.webp",
     alt: "Bright Manhattan dining tables and pendant lighting at Emperor Dumpling",
     label: "Modern Casual Dining Across Five Neighborhoods",
   },
   {
-    src: "/assets/spothopper/food_groups/rice-and-noodle-platter-spread1.jpg",
+    src: "/assets/spothopper/food_groups/rice-and-noodle-platter-spread1.webp",
     alt: "Emperor Dumpling House Fried Rice and Pan-Fried Noodles",
     label: "House Fried Rice & Pan-Fried Noodles",
   },
   {
-    src: "/assets/spothopper/food_groups/catering-spread-12.jpg",
+    src: "/assets/spothopper/food_groups/catering-spread-12.webp",
     alt: "Emperor Dumpling Hot Entrée Catering Spread",
     label: "Fresh Entrée Spreads for Groups & Offices",
   },
   {
-    src: "/assets/spothopper/drinks/specialty-drinks2.jpg",
+    src: "/assets/spothopper/drinks/specialty-drinks2.webp",
     alt: "Emperor Dumpling Signature Bubble Teas and Fruit Teas",
     label: "Brown Sugar Boba & Fruit Refresh Teas",
   },
   {
-    src: "/assets/interiors/dine-in-hall-3.jpg",
+    src: "/assets/interiors/dine-in-hall-3.webp",
     alt: "Spacious Emperor Dumpling seating area in Manhattan",
     label: "Relaxed Group & Neighborhood Dining",
   },
@@ -80,13 +85,14 @@ export function HeroSlideshow({
   customHeroImageUrl?: string;
   previewSuffix: string;
 }) {
+  const optimizedCustomUrl = toOptimizedImageUrl(customHeroImageUrl);
   const slides =
-    customHeroImageUrl &&
+    optimizedCustomUrl &&
     customHeroImageUrl !== "/assets/spothopper/interior/interior-exterior1.jpg" &&
-    !HERO_SLIDES.some((s) => s.src === customHeroImageUrl)
+    !HERO_SLIDES.some((s) => s.src === optimizedCustomUrl)
       ? [
           {
-            src: customHeroImageUrl,
+            src: optimizedCustomUrl,
             alt: `${brandName} Featured Dish`,
             label: "Featured Selection",
           },
@@ -96,6 +102,20 @@ export function HeroSlideshow({
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [mountedIndices, setMountedIndices] = useState<number[]>([0]);
+
+  useEffect(() => {
+    const nextIdx = (index + 1) % slides.length;
+    setMountedIndices((prev) => {
+      const hasCurrent = prev.includes(index);
+      const hasNext = prev.includes(nextIdx);
+      if (hasCurrent && hasNext) return prev;
+      const updated = [...prev];
+      if (!hasCurrent) updated.push(index);
+      if (!hasNext) updated.push(nextIdx);
+      return updated;
+    });
+  }, [index, slides.length]);
 
   useEffect(() => {
     if (
@@ -127,16 +147,21 @@ export function HeroSlideshow({
     >
       {/* Video-style Crossfading + Alternating Ken Burns Zoom Slides */}
       {slides.map((slide, i) => {
+        if (!mountedIndices.includes(i)) return null;
         const isActive = i === index;
+        const isLcp = i === 0 && slide.src === HERO_LCP_IMAGE;
         const zoomAnim =
           i % 2 === 0 ? "animate-kenburns-in" : "animate-kenburns-out";
         return (
           <img
             key={`${slide.src}-${isActive ? index : "idle"}`}
             src={slide.src}
+            srcSet={isLcp ? HERO_LCP_SRCSET : undefined}
+            sizes={isLcp ? "100vw" : undefined}
             alt={slide.alt}
             loading={i === 0 ? "eager" : "lazy"}
-            decoding={i === 0 ? "sync" : "async"}
+            decoding="async"
+            fetchPriority={i === 0 ? "high" : undefined}
             className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ease-in-out ${
               isActive
                 ? `opacity-100 ${zoomAnim}`

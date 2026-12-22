@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -9,6 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
+import { HERO_LCP_IMAGE, HERO_LCP_SRCSET } from "@/lib/optimized-images";
 import {
   buildAbsoluteTitle,
   getSiteUrl,
@@ -50,6 +52,12 @@ export default async function HomePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  preload(HERO_LCP_IMAGE, {
+    as: "image",
+    fetchPriority: "high",
+    imageSrcSet: HERO_LCP_SRCSET,
+    imageSizes: "100vw",
+  });
   const resolvedParams = await searchParams;
   const { content, isDraftPreview } = await getActiveSiteContent(resolvedParams);
   const previewSuffix = isDraftPreview ? "?preview=draft" : "";

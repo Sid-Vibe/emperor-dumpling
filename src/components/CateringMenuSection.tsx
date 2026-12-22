@@ -48,9 +48,6 @@ const HOUSE_SPECIAL_ITEMS: StandardTrayItem[] = [
   { name: "Roast Duck", zh: "烧鸭", half: "$104", full: "$198" },
   { name: "Roast Pork", zh: "叉烧", half: "$98", full: "$195" },
   { name: "Sweet & Sour Chicken", zh: "酸甜鸡", half: "$101", full: "$195" },
-];
-
-const ENTREES_ITEMS: StandardTrayItem[] = [
   { name: "Sesame Chicken", zh: "芝麻鸡", half: "$101", full: "$195" },
   {
     name: "Mapo Tofu with Minced Beef",
@@ -350,11 +347,6 @@ export function CateringMenuSection() {
               zh="本店特菜"
               note="Half tray serves 6-8 people. Full tray serves 12-14 people. House Special items do not include rice."
               items={HOUSE_SPECIAL_ITEMS}
-            />
-            <StandardTrayCard
-              title="Entrées"
-              zh="主菜"
-              items={ENTREES_ITEMS}
             />
             <StandardTrayCard
               title="Appetizers"

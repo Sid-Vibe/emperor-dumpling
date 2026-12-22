@@ -111,6 +111,28 @@ const nextConfig: NextConfig = {
       ["/work-with-us", "/hiring"],
       ["/contact-us", "/contact"],
       ["/support", "/contact"],
+
+      // Dec 21, 2026 technical SEO brief — exact old WordPress URLs (no wildcards for unrelated 404s)
+      ["/special-menu", "/menu"],
+      ["/food/dumplings", "/menu"],
+      ["/food/noodles", "/menu"],
+      ["/food/chinese-food", "/menu"],
+      ["/food/asian-food", "/menu"],
+      ["/food/lunch", "/menu"],
+      [
+        "/wp-content/uploads/2023/04/0829_10335_TV-menu_FOR-VIEW-ONLY.pdf",
+        "/menu",
+      ],
+      [
+        "/wp-content/uploads/2023/04/0404__111171_Emperor-Dumpling_TV-Menu_fx.pdf",
+        "/menu",
+      ],
+      ["/tags/dumpling", "/menu"],
+      ["/tags/dumplings", "/menu"],
+      ["/tags/dim-sum", "/menu"],
+      ["/booking", "/catering"],
+      ["/restaurant-grid", "/locations"],
+
       ["/privacy", "/privacy-policy"],
       ["/terms", "/privacy-policy"],
       ["/accessibility", "/privacy-policy"],
