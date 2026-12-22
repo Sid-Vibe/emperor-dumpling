@@ -5,6 +5,7 @@ import { buildAbsoluteTitle } from "@/lib/seo";
 import { getAllStripeLocationStatuses } from "@/lib/stripe-config";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
+import { CateringMenuSection } from "@/components/CateringMenuSection";
 import { CateringOrderBuilder } from "@/components/CateringOrderBuilder";
 import { CateringInquiryForm } from "@/components/CateringInquiryForm";
 import { PrivateEventInquiryForm } from "@/components/PrivateEventInquiryForm";
@@ -123,12 +124,22 @@ export default async function CateringPage({
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={enableStripeCatering ? "#catering-menu" : "#inquiry-form"}
+                href={
+                  enableStripeCatering
+                    ? "#catering-order-builder"
+                    : "#inquiry-form"
+                }
                 className="focus-ring inline-flex items-center rounded-lg bg-[#A31B1B] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#821313]"
               >
                 {enableStripeCatering
                   ? "Order Catering Online"
                   : "Request Catering Quote"}
+              </a>
+              <a
+                href="#catering-menu"
+                className="focus-ring inline-flex items-center rounded-lg border border-[#A31B1B] bg-white px-6 py-3.5 text-sm font-semibold text-[#A31B1B] transition hover:bg-[#FAF3E3]"
+              >
+                View Catering Menu
               </a>
               <a
                 href="#private-party-form"
@@ -201,6 +212,9 @@ export default async function CateringPage({
           </div>
         </div>
       </section>
+
+      {/* Catering Trays Menu & Prices (Text + Downloadable PDF) */}
+      <CateringMenuSection />
 
       {/* Online Catering Tray Ordering & Multi-LLC Stripe Checkout */}
       {enableStripeCatering &&

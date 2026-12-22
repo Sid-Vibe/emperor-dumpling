@@ -94,7 +94,7 @@ export function CateringInquiryForm({
     <form
       id="inquiry-form"
       onSubmit={handleSubmit}
-      className="border border-[#D8CFC0] bg-white p-6 sm:p-8"
+      className="scroll-mt-24 border border-[#D8CFC0] bg-white p-6 sm:p-8"
     >
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8B1E1E]">
         Catering Request

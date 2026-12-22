@@ -363,7 +363,7 @@ export function CateringOrderBuilder({
 
   return (
     <section
-      id="catering-menu"
+      id="catering-order-builder"
       className="border-b border-[#E4DBCD] bg-[#FAF7F2] py-16 lg:py-20"
     >
       <div className="editorial-container">
