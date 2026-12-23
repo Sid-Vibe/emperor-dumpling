@@ -33,6 +33,9 @@ async function ensurePostgresSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
+  // Lock down tables from Supabase public Data API (server uses POSTGRES_URL directly).
+  await db.query(`ALTER TABLE catering_orders ENABLE ROW LEVEL SECURITY;`);
+  await db.query(`ALTER TABLE stripe_webhook_events ENABLE ROW LEVEL SECURITY;`);
   schemaReady = true;
 }
 

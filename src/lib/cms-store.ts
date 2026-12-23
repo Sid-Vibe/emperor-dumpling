@@ -243,6 +243,16 @@ async function ensurePostgresCmsSchema(): Promise<void> {
       PRIMARY KEY (category, filename)
     );
   `);
+  // Lock down all tables from Supabase public Data API (server uses POSTGRES_URL directly).
+  await db.query(`ALTER TABLE cms_documents ENABLE ROW LEVEL SECURITY;`);
+  await db.query(`ALTER TABLE cms_history_snapshots ENABLE ROW LEVEL SECURITY;`);
+  await db.query(`ALTER TABLE cms_files ENABLE ROW LEVEL SECURITY;`);
+  await db.query(
+    `ALTER TABLE IF EXISTS catering_orders ENABLE ROW LEVEL SECURITY;`
+  );
+  await db.query(
+    `ALTER TABLE IF EXISTS stripe_webhook_events ENABLE ROW LEVEL SECURITY;`
+  );
   cmsSchemaReady = true;
 }
 
