@@ -34,13 +34,24 @@ export function InteractiveMenuClient({
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    if (
-      initialLocationSlug &&
-      content.locations.some((l) => l.slug === initialLocationSlug)
-    ) {
-      setSelectedLocationSlug(initialLocationSlug);
+    const params =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const locParam = initialLocationSlug || params?.get("location") || "";
+    if (locParam && content.locations.some((l) => l.slug === locParam)) {
+      setSelectedLocationSlug(locParam);
     }
-  }, [initialLocationSlug, content.locations, setSelectedLocationSlug]);
+    const catParam = initialCategorySlug || params?.get("category") || "";
+    if (catParam) {
+      setActiveCategorySlug(catParam);
+    }
+  }, [
+    initialLocationSlug,
+    initialCategorySlug,
+    content.locations,
+    setSelectedLocationSlug,
+  ]);
 
   const activeLocation =
     content.locations.find((l) => l.slug === selectedLocationSlug) ||

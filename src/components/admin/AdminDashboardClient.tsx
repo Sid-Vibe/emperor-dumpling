@@ -447,9 +447,9 @@ export function AdminDashboardClient({
     draft.locations.find((l) => l.slug === selectedLocSlug) ||
     draft.locations[0];
 
-  const previewUrl = `${previewRoute}${
-    previewRoute.includes("?") ? "&" : "?"
-  }preview=draft&v=${previewKey}`;
+  const previewUrl = `/api/cms/preview?path=${encodeURIComponent(
+    previewRoute
+  )}&v=${previewKey}`;
 
   const tabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     {
@@ -569,14 +569,15 @@ export function AdminDashboardClient({
               {publishing ? "Publishing..." : "Publish Live"}
             </button>
 
-            <Link
-              href="/"
+            <a
+              href="/api/cms/preview?disable=1&path=/"
               target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 border border-[#44403C] px-3 py-2 text-xs text-[#D6CFC5] hover:text-white"
             >
               View Live
               <ExternalLink className="h-3 w-3" />
-            </Link>
+            </a>
 
             <button
               type="button"

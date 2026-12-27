@@ -5,7 +5,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
 import { HiringForm } from "@/components/HiringForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "We're Hiring | Careers Across 5 Manhattan Storefronts",
@@ -32,13 +32,8 @@ const OPEN_ROLES = [
   },
 ];
 
-export default async function HiringPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
+export default async function HiringPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
 
   return (
     <PublicShell content={content} isDraftPreview={isDraftPreview}>

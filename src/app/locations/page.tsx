@@ -3,7 +3,7 @@ import { getActiveSiteContent } from "@/lib/content-loader";
 import { PublicShell } from "@/components/PublicShell";
 import { LocationsFinderClient } from "@/components/LocationsFinderClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Manhattan Locations | Times Square, Herald Square, Chelsea, Midtown East, UES",
@@ -12,13 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/locations" },
 };
 
-export default async function LocationsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
+export default async function LocationsPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
 
   return (
     <PublicShell content={content} isDraftPreview={isDraftPreview}>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import type { LocationData } from "@/lib/types";
 
@@ -20,6 +20,17 @@ export function CateringInquiryForm({
   const [preferredLocationSlug, setPreferredLocationSlug] = useState(
     defaultLocationSlug || locations[0]?.slug || ""
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const locParam =
+      defaultLocationSlug ||
+      new URLSearchParams(window.location.search).get("location") ||
+      "";
+    if (locParam && locations.some((l) => l.slug === locParam)) {
+      setPreferredLocationSlug(locParam);
+    }
+  }, [defaultLocationSlug, locations]);
   const [serviceType, setServiceType] = useState("Pickup");
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");

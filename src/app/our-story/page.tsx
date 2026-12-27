@@ -7,7 +7,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
 import { OrderTriggerButton } from "@/components/HeroOrderButton";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getActiveSiteContent();
@@ -60,13 +60,8 @@ const STORY_SPACES_GALLERY = [
   },
 ];
 
-export default async function OurStoryPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
+export default async function OurStoryPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
   const previewSuffix = isDraftPreview ? "?preview=draft" : "";
 
   return (

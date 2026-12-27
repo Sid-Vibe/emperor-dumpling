@@ -29,7 +29,7 @@ import {
   TikTokLogo,
 } from "@/components/SocialIcons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getActiveSiteContent();
@@ -47,19 +47,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function HomePage() {
   preload(HERO_LCP_IMAGE, {
     as: "image",
     fetchPriority: "high",
     imageSrcSet: HERO_LCP_SRCSET,
     imageSizes: "100vw",
   });
-  const resolvedParams = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(resolvedParams);
+  const { content, isDraftPreview } = await getActiveSiteContent();
   const previewSuffix = isDraftPreview ? "?preview=draft" : "";
   const activePromos = getActivePromotions(content.promotions);
   const visibleCategories = [...content.categories]

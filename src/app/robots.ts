@@ -1,8 +1,23 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
+
+const BLOCKED_SCRAPERS = [
+  "GPTBot",
+  "CCBot",
+  "Bytespider",
+  "ClaudeBot",
+  "Amazonbot",
+  "meta-externalagent",
+  "AhrefsBot",
+  "SemrushBot",
+  "MJ12bot",
+  "DotBot",
+  "BLEXBot",
+  "DataForSeoBot",
+];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://emperor-dumpling.com";
+  const baseUrl = getSiteUrl();
 
   return {
     rules: [
@@ -11,6 +26,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/admin", "/api/"],
       },
+      ...BLOCKED_SCRAPERS.map((userAgent) => ({
+        userAgent,
+        disallow: "/",
+      })),
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };

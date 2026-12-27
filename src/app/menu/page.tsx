@@ -4,7 +4,7 @@ import { getSiteUrl } from "@/lib/seo";
 import { PublicShell } from "@/components/PublicShell";
 import { InteractiveMenuClient } from "@/components/InteractiveMenuClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
@@ -15,17 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/menu" },
 };
 
-export default async function MenuPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
-  const initialLocationSlug =
-    typeof params.location === "string" ? params.location : undefined;
-  const initialCategorySlug =
-    typeof params.category === "string" ? params.category : undefined;
+export default async function MenuPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
 
   const siteUrl = getSiteUrl();
   const visibleCategories = [...content.categories]
@@ -84,11 +75,7 @@ export default async function MenuPage({
         </div>
       </section>
 
-      <InteractiveMenuClient
-        content={content}
-        initialLocationSlug={initialLocationSlug}
-        initialCategorySlug={initialCategorySlug}
-      />
+      <InteractiveMenuClient content={content} />
     </PublicShell>
   );
 }

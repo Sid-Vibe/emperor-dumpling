@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     revalidatePath("/rewards");
     revalidatePath("/contact");
     revalidatePath("/privacy-policy");
+    revalidatePath("/sitemap.xml");
     for (const loc of result.published.locations) {
       revalidatePath(`/locations/${loc.slug}`);
     }

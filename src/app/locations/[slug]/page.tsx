@@ -10,6 +10,7 @@ import {
   Phone,
 } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
+import { INITIAL_SITE_CONTENT } from "@/lib/default-content";
 import {
   buildAbsoluteTitle,
   getOpeningHoursSpecification,
@@ -27,7 +28,11 @@ import {
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return INITIAL_SITE_CONTENT.locations.map((loc) => ({ slug: loc.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -53,15 +58,11 @@ export async function generateMetadata({
 
 export default async function SingleLocationPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
-  const resolvedSearch = await searchParams;
-  const { content, isDraftPreview } =
-    await getActiveSiteContent(resolvedSearch);
+  const { content, isDraftPreview } = await getActiveSiteContent();
 
   const location = content.locations.find((l) => l.slug === slug);
   if (!location) {

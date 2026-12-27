@@ -10,7 +10,7 @@ import { CateringOrderBuilder } from "@/components/CateringOrderBuilder";
 import { CateringInquiryForm } from "@/components/CateringInquiryForm";
 import { PrivateEventInquiryForm } from "@/components/PrivateEventInquiryForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getActiveSiteContent();
@@ -69,16 +69,8 @@ const PRIVATE_PARTY_SPACES = [
   },
 ];
 
-export default async function CateringPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
-  const defaultLoc =
-    typeof params.location === "string" ? params.location : undefined;
-  const canceled = params.canceled === "1";
+export default async function CateringPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
   const enableStripeCatering =
     process.env.NEXT_PUBLIC_ENABLE_STRIPE_CATERING === "true";
   const stripeStatuses = getAllStripeLocationStatuses();
@@ -225,8 +217,7 @@ export default async function CateringPage({
             cateringMenu={content.catering.cateringMenu}
             orderConfig={content.catering.orderConfig}
             stripeStatuses={stripeStatuses}
-            defaultLocationSlug={defaultLoc}
-            canceled={canceled}
+            canceled={false}
           />
         )}
 
@@ -322,10 +313,7 @@ export default async function CateringPage({
       <section className="border-t border-[#E4DBCD] bg-[#F2EBE0]/50 py-16 lg:py-20">
         <div className="editorial-container space-y-12">
           <div className="grid gap-10 lg:grid-cols-2">
-            <CateringInquiryForm
-              locations={content.locations}
-              defaultLocationSlug={defaultLoc}
-            />
+            <CateringInquiryForm locations={content.locations} />
             <PrivateEventInquiryForm
               packages={content.catering.orderConfig?.privateEventPackages || []}
               stripeEnabledFor8thAve={

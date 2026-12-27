@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getActiveSiteContent } from "@/lib/content-loader";
 import { PublicShell } from "@/components/PublicShell";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -10,13 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy-policy" },
 };
 
-export default async function PrivacyPolicyPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
+export default async function PrivacyPolicyPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
 
   return (
     <PublicShell content={content} isDraftPreview={isDraftPreview}>

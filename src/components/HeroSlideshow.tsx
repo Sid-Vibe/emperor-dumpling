@@ -154,7 +154,7 @@ export function HeroSlideshow({
           i % 2 === 0 ? "animate-kenburns-in" : "animate-kenburns-out";
         return (
           <img
-            key={`${slide.src}-${isActive ? index : "idle"}`}
+            key={slide.src}
             src={slide.src}
             srcSet={isLcp ? HERO_LCP_SRCSET : undefined}
             sizes={isLcp ? "100vw" : undefined}

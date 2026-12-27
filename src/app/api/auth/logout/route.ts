@@ -1,7 +1,13 @@
+import { draftMode } from "next/headers";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/auth";
 
 export async function POST() {
+  try {
+    (await draftMode()).disable();
+  } catch {
+    // ignore outside draft scope
+  }
   const response = NextResponse.json({ ok: true });
   response.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,

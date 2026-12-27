@@ -145,6 +145,25 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source:
+          "/:file(favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png|site\\.webmanifest|Emperor-Dumpling-Catering-Menu\\.pdf)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

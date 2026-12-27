@@ -6,7 +6,7 @@ import { getFullAddress } from "@/lib/utils";
 import { PublicShell } from "@/components/PublicShell";
 import { ContactInquiryForm } from "@/components/ContactInquiryForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Contact Us | Five Manhattan Locations",
@@ -15,13 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
+export default async function ContactPage() {
+  const { content, isDraftPreview } = await getActiveSiteContent();
   const previewSuffix = isDraftPreview ? "?preview=draft" : "";
 
   return (

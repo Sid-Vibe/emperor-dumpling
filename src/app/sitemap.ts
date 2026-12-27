@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getPublishedContent } from "@/lib/cms-store";
+import { getSiteUrl } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://emperor-dumpling.com";
+  const baseUrl = getSiteUrl();
   const content = await getPublishedContent();
   const lastModified = new Date(content.updatedAt || Date.now());
 

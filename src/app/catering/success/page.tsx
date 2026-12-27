@@ -15,7 +15,7 @@ export default async function CateringSuccessPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { content, isDraftPreview } = await getActiveSiteContent(params);
+  const { content, isDraftPreview } = await getActiveSiteContent();
   const orderId = typeof params.orderId === "string" ? params.orderId : "";
   const sessionId =
     typeof params.session_id === "string" ? params.session_id : "";
