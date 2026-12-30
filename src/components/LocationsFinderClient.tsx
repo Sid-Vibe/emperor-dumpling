@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Compass, MapPin, Navigation } from "lucide-react";
 import type { LocationData } from "@/lib/types";
 import { useSite } from "./SiteContext";
-import { getFullAddress, haversineMiles } from "@/lib/utils";
+import { getFullAddress, haversineMiles, toTelHref } from "@/lib/utils";
 import { MediaFrame } from "./MediaFrame";
 
 export function LocationsFinderClient({
@@ -110,7 +110,7 @@ export function LocationsFinderClient({
               <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B88E44]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C6621]">
                       {loc.neighborhoodTag}
                     </p>
                     {isNearest && dist !== undefined && (
@@ -143,7 +143,16 @@ export function LocationsFinderClient({
                     <div className="flex justify-between gap-4">
                       <dt className="font-semibold text-[#1C1917]">Phone</dt>
                       <dd className="text-right">
-                        {loc.phone.trim() || "Direct line available in-store"}
+                        {loc.phone.trim() ? (
+                          <a
+                            href={toTelHref(loc.phone)}
+                            className="font-medium text-[#1C1917] underline hover:text-[#8B1E1E]"
+                          >
+                            {loc.phone}
+                          </a>
+                        ) : (
+                          "Direct line available in-store"
+                        )}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">

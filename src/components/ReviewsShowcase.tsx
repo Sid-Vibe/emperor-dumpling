@@ -45,11 +45,16 @@ export function ReviewsShowcase({ reviews }: { reviews: VerifiedReview[] }) {
                     <span>{rev.sourceLabel || "Google Review"}</span>
                   </div>
                   <div
+                    role="img"
                     className="flex items-center gap-0.5 text-[#D49B27]"
                     aria-label="5 out of 5 stars"
                   >
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className="h-3.5 w-3.5 fill-current" />
+                      <Star
+                        key={n}
+                        className="h-3.5 w-3.5 fill-current"
+                        aria-hidden="true"
+                      />
                     ))}
                   </div>
                 </div>
@@ -76,7 +81,7 @@ export function ReviewsShowcase({ reviews }: { reviews: VerifiedReview[] }) {
       </div>
 
       {reviews.length > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-2">
+        <div className="mt-5 flex items-center justify-center gap-1.5">
           <button
             type="button"
             onClick={() =>
@@ -85,9 +90,9 @@ export function ReviewsShowcase({ reviews }: { reviews: VerifiedReview[] }) {
               )
             }
             aria-label="Previous review"
-            className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-[#D8CFC0] bg-white text-[#1C1917] transition hover:border-[#8B1E1E] hover:text-[#8B1E1E]"
+            className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-[#D8CFC0] bg-white text-[#1C1917] transition hover:border-[#8B1E1E] hover:text-[#8B1E1E]"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           {reviews.map((r, idx) => (
             <button
@@ -95,20 +100,24 @@ export function ReviewsShowcase({ reviews }: { reviews: VerifiedReview[] }) {
               type="button"
               onClick={() => setActiveIndex(idx)}
               aria-label={`Highlight review by ${r.authorName}`}
-              className={`h-2 rounded-full transition-all ${
-                idx === activeIndex
-                  ? "w-6 bg-[#8B1E1E]"
-                  : "w-2 bg-[#D8CFC0] hover:bg-[#8B1E1E]/60"
-              }`}
-            />
+              className="focus-ring flex h-8 items-center justify-center px-1.5"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all ${
+                  idx === activeIndex
+                    ? "w-6 bg-[#8B1E1E]"
+                    : "w-2 bg-[#D8CFC0] hover:bg-[#8B1E1E]/60"
+                }`}
+              />
+            </button>
           ))}
           <button
             type="button"
             onClick={() => setActiveIndex((prev) => (prev + 1) % reviews.length)}
             aria-label="Next review"
-            className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-[#D8CFC0] bg-white text-[#1C1917] transition hover:border-[#8B1E1E] hover:text-[#8B1E1E]"
+            className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-[#D8CFC0] bg-white text-[#1C1917] transition hover:border-[#8B1E1E] hover:text-[#8B1E1E]"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}

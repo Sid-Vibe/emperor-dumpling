@@ -39,18 +39,48 @@ export function HolidayPromoPopup({
     }
     if (alreadyDismissed) return;
 
-    const timer = window.setTimeout(() => {
-      setOpen(true);
-    }, 450);
+    let shown = false;
+    let delayTimer: number | undefined;
 
-    return () => window.clearTimeout(timer);
+    const showPopup = () => {
+      if (shown) return;
+      shown = true;
+      cleanup();
+      setOpen(true);
+    };
+
+    const scheduleAfterLoad = () => {
+      if (shown) return;
+      // Wait 4s after full load (or show immediately on first user interaction)
+      // so initial page load, LCP, and CLS stay completely clean.
+      delayTimer = window.setTimeout(showPopup, 4000);
+      window.addEventListener("scroll", showPopup, { passive: true, once: true });
+      window.addEventListener("pointerdown", showPopup, {
+        passive: true,
+        once: true,
+      });
+      window.addEventListener("keydown", showPopup, { once: true });
+    };
+
+    const cleanup = () => {
+      if (delayTimer !== undefined) window.clearTimeout(delayTimer);
+      window.removeEventListener("load", scheduleAfterLoad);
+      window.removeEventListener("scroll", showPopup);
+      window.removeEventListener("pointerdown", showPopup);
+      window.removeEventListener("keydown", showPopup);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleAfterLoad();
+    } else {
+      window.addEventListener("load", scheduleAfterLoad, { once: true });
+    }
+
+    return cleanup;
   }, [disabled]);
 
   useEffect(() => {
     if (!open) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") dismiss();
@@ -58,7 +88,6 @@ export function HolidayPromoPopup({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, dismiss]);
@@ -81,16 +110,22 @@ export function HolidayPromoPopup({
           type="button"
           onClick={dismiss}
           aria-label="Close holiday special popup"
-          className="focus-ring absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-black/65 text-white transition hover:bg-black/85"
+          className="focus-ring absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/65 text-white transition hover:bg-black/85"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <img
-          src="/assets/promos/holiday-dumpling-box.webp"
-          alt="Exclusively at our Times Square Location — Holiday Dumpling Box, Dec 20 to Jan 5. 10 dumplings, 5 flavors: Spices Beef, Vegetarian, Chicken, Shrimp, Pork and Chives. Steamed $15, Pan-Fried $16."
-          className="block max-h-[72vh] w-full bg-[#3B0A0A] object-contain"
-        />
+        <div className="aspect-[4/5] max-h-[70vh] w-full bg-[#3B0A0A]">
+          <img
+            src="/assets/promos/holiday-dumpling-box.webp"
+            width={900}
+            height={1125}
+            loading="eager"
+            decoding="async"
+            alt="Exclusively at our Times Square Location — Holiday Dumpling Box, Dec 20 to Jan 5. 10 dumplings, 5 flavors: Spices Beef, Vegetarian, Chicken, Shrimp, Pork and Chives. Steamed $15, Pan-Fried $16."
+            className="block h-full w-full object-contain"
+          />
+        </div>
 
         <div className="flex flex-col gap-2 border-t border-[#D4AF6A]/30 bg-[#1C1412] p-3.5 sm:flex-row">
           <a
@@ -98,7 +133,7 @@ export function HolidayPromoPopup({
             target="_blank"
             rel="noopener noreferrer"
             onClick={dismiss}
-            className="focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#A31B1B] px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#821313]"
+            className="focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#A31B1B] px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#821313]"
           >
             Order Times Square Box
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -106,7 +141,7 @@ export function HolidayPromoPopup({
           <Link
             href="/locations/times-square"
             onClick={dismiss}
-            className="focus-ring inline-flex items-center justify-center rounded-lg border border-[#D4AF6A]/50 bg-transparent px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-[#FAF3E3] transition hover:bg-white/10"
+            className="focus-ring inline-flex items-center justify-center rounded-lg border border-[#D4AF6A]/50 bg-transparent px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-[#FAF3E3] transition hover:bg-white/10"
           >
             Times Square Info
           </Link>

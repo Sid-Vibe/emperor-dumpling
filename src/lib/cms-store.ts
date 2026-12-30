@@ -85,6 +85,11 @@ const LEGACY_SEO_DEFAULTS = {
     "upper-east-side":
       "Upper East Side (1396 Madison Ave) | Chinese Food Upper East Side | Emperor Dumpling",
   } as Record<string, string>,
+  heroHeadline: "Housemade Dumplings. Authentic Chinese Flavors.",
+  timesSquareSeoTitlePrev:
+    "Chinese Restaurant Near Times Square | Emperor Dumpling",
+  timesSquareIntroPrev:
+    "Emperor Dumpling Times Square is at 688 8th Ave, in the Theater District near Broadway and Midtown West. We're open daily from 10:00 AM to midnight, so you can stop by for lunch, before a show or after one. Order housemade dumplings, soup noodles, rice bowls and build-your-own lunch boxes, and get a free drink with our lunch special. Dine in, take out, or order online for delivery. Our private upstairs room hosts birthdays, family celebrations, corporate mixers and pre-theater dinners, and we cater for offices, theaters and group orders around Midtown West.",
 };
 
 function withCateringDefaults(content: SiteContent): SiteContent {
@@ -116,6 +121,15 @@ function withCateringDefaults(content: SiteContent): SiteContent {
         : content.story.seoTitle,
   };
 
+  const homepage = {
+    ...content.homepage,
+    heroHeadline:
+      !content.homepage.heroHeadline?.trim() ||
+      content.homepage.heroHeadline === LEGACY_SEO_DEFAULTS.heroHeadline
+        ? INITIAL_SITE_CONTENT.homepage.heroHeadline
+        : content.homepage.heroHeadline,
+  };
+
   const locations = content.locations.map((loc) => {
     const defaultLoc = defaultLocationsBySlug.get(loc.slug);
     if (!defaultLoc) return loc;
@@ -131,6 +145,18 @@ function withCateringDefaults(content: SiteContent): SiteContent {
           ? defaultLoc.seoTitle
           : loc.seoTitle,
     };
+
+    if (loc.slug === "times-square") {
+      if (updated.seoTitle === LEGACY_SEO_DEFAULTS.timesSquareSeoTitlePrev) {
+        updated = { ...updated, seoTitle: defaultLoc.seoTitle };
+      }
+      if (
+        !updated.introParagraph?.trim() ||
+        updated.introParagraph === LEGACY_SEO_DEFAULTS.timesSquareIntroPrev
+      ) {
+        updated = { ...updated, introParagraph: defaultLoc.introParagraph };
+      }
+    }
 
     if (
       loc.slug === "herald-square" &&
@@ -169,6 +195,7 @@ function withCateringDefaults(content: SiteContent): SiteContent {
   return {
     ...content,
     settings,
+    homepage,
     story,
     locations,
     catering: {
@@ -376,7 +403,7 @@ async function fetchPostgresPublishedUncached(): Promise<SiteContent> {
 
 const getCachedPostgresPublished = unstable_cache(
   fetchPostgresPublishedUncached,
-  ["cms-published-content-v2"],
+  ["cms-published-content-v3"],
   {
     tags: ["cms-published"],
     revalidate: 3600,

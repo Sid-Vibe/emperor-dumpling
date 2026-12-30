@@ -13,6 +13,7 @@ import { getActiveSiteContent } from "@/lib/content-loader";
 import { INITIAL_SITE_CONTENT } from "@/lib/default-content";
 import {
   buildAbsoluteTitle,
+  DEFAULT_OG_IMAGE,
   getOpeningHoursSpecification,
   getSiteUrl,
   normalizeSeoTitle,
@@ -24,6 +25,7 @@ import {
   getFullAddress,
   getItemPriceForLocation,
   isItemAvailableAtLocation,
+  toTelHref,
 } from "@/lib/utils";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
@@ -44,6 +46,7 @@ export async function generateMetadata({
   const loc = content.locations.find((l) => l.slug === slug);
   if (!loc) return {};
 
+  const shareImageUrl = loc.storePhotoUrl || DEFAULT_OG_IMAGE.url;
   return {
     title: buildAbsoluteTitle(loc.seoTitle),
     description: loc.seoDescription,
@@ -52,6 +55,18 @@ export async function generateMetadata({
       title: normalizeSeoTitle(loc.seoTitle),
       description: loc.seoDescription,
       url: `/locations/${loc.slug}`,
+      images: [
+        {
+          url: shareImageUrl,
+          alt: loc.storePhotoAlt || DEFAULT_OG_IMAGE.alt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: normalizeSeoTitle(loc.seoTitle),
+      description: loc.seoDescription,
+      images: [shareImageUrl],
     },
   };
 }
@@ -193,7 +208,7 @@ export default async function SingleLocationPage({
                       <p className="font-semibold text-[#1C1917]">Phone</p>
                       {location.phone.trim() ? (
                         <a
-                          href={`tel:${location.phone}`}
+                          href={toTelHref(location.phone)}
                           className="text-[#44403C] underline"
                         >
                           {location.phone}

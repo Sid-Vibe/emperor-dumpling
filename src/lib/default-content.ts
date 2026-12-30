@@ -33,8 +33,8 @@ function photoItem(
 }
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  version: 12,
-  updatedAt: "2026-12-20T00:00:00.000Z",
+  version: 13,
+  updatedAt: "2026-12-30T00:00:00.000Z",
   settings: {
     brandName: "Emperor Dumpling",
     tagline: "Housemade Dumplings. Authentic Chinese Flavors.",
@@ -55,7 +55,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       "Housemade dumplings, soup noodles and rice bowls at 5 Manhattan locations: Times Square, Herald Square, Chelsea, Midtown East and Upper East Side.",
   },
   homepage: {
-    heroHeadline: "Housemade Dumplings. Authentic Chinese Flavors.",
+    heroHeadline: "Housemade Dumplings & Chinese Food in Manhattan, NYC",
     heroSubheadline:
       "Discover freshly prepared dumplings, comforting noodles and flavorful Chinese favorites across five Manhattan locations.",
     heroImageUrl: "/assets/spothopper/interior/interior-exterior1.jpg",
@@ -1377,7 +1377,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
       cateringNote:
         "Serving Times Square offices, theaters, and Midtown West group orders.",
       introParagraph:
-        "Emperor Dumpling Times Square is at 688 8th Ave, in the Theater District near Broadway and Midtown West. We're open daily from 10:00 AM to midnight, so you can stop by for lunch, before a show or after one. Order housemade dumplings, soup noodles, rice bowls and build-your-own lunch boxes, and get a free drink with our lunch special. Dine in, take out, or order online for delivery. Our private upstairs room hosts birthdays, family celebrations, corporate mixers and pre-theater dinners, and we cater for offices, theaters and group orders around Midtown West.",
+        "Emperor Dumpling Times Square is a Chinese restaurant at 688 8th Ave, in the Theater District on the edge of Hell's Kitchen, a short walk from Times Square, Broadway theaters and the Port Authority Bus Terminal. We're open daily from 10:00 AM to midnight, so you can stop by for lunch, before a show, or for late-night Chinese food after one. Order housemade dumplings, soup pork buns, soup noodles, rice bowls and build-your-own lunch boxes, and get a free drink with our lunch special. Dine in, take out, or order online for delivery. Our private upstairs room hosts birthdays, family celebrations, corporate mixers and pre-theater dinners, and we cater for offices, theaters and group orders around Midtown West.",
       lunchBoxPricing: {
         classic: 12.5,
         deluxe: 14.5,
@@ -1393,7 +1393,7 @@ export const INITIAL_SITE_CONTENT: SiteContent = {
         confirmed: true,
       },
       seoTitle:
-        "Chinese Restaurant Near Times Square | Emperor Dumpling",
+        "Dumplings & Chinese Food Near Times Square | Emperor Dumpling",
       seoDescription:
         "Order Housemade Dumplings, soup noodles, rice bowls, and lunch boxes from Emperor Dumpling Times Square at 688 8th Ave, New York, NY 10036.",
     },

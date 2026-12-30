@@ -1,19 +1,15 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo";
 
-const BLOCKED_SCRAPERS = [
+const ALLOWED_AI_SEARCH_BOTS = [
   "GPTBot",
-  "CCBot",
-  "Bytespider",
+  "OAI-SearchBot",
+  "ChatGPT-User",
   "ClaudeBot",
+  "Claude-SearchBot",
+  "PerplexityBot",
   "Amazonbot",
   "meta-externalagent",
-  "AhrefsBot",
-  "SemrushBot",
-  "MJ12bot",
-  "DotBot",
-  "BLEXBot",
-  "DataForSeoBot",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -26,9 +22,9 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/admin", "/api/"],
       },
-      ...BLOCKED_SCRAPERS.map((userAgent) => ({
+      ...ALLOWED_AI_SEARCH_BOTS.map((userAgent) => ({
         userAgent,
-        disallow: "/",
+        allow: "/",
       })),
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

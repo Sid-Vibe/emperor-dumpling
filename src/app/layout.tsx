@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { getPublishedContent } from "@/lib/cms-store";
-import { getSiteUrl } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -46,9 +46,11 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Emperor Dumpling",
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

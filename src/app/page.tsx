@@ -13,10 +13,12 @@ import { getActiveSiteContent } from "@/lib/content-loader";
 import { HERO_LCP_IMAGE, HERO_LCP_SRCSET } from "@/lib/optimized-images";
 import {
   buildAbsoluteTitle,
+  DEFAULT_OG_IMAGE,
   getSiteUrl,
   normalizeSeoTitle,
+  toAbsoluteUrl,
 } from "@/lib/seo";
-import { getActivePromotions, getFullAddress } from "@/lib/utils";
+import { getActivePromotions, getFullAddress, toTelHref } from "@/lib/utils";
 import { PublicShell } from "@/components/PublicShell";
 import { MediaFrame } from "@/components/MediaFrame";
 import { OrderTriggerButton } from "@/components/HeroOrderButton";
@@ -43,6 +45,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title: normalizeSeoTitle(content.settings.defaultSeoTitle),
       description: content.settings.defaultSeoDescription,
       url: "/",
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: normalizeSeoTitle(content.settings.defaultSeoTitle),
+      description: content.settings.defaultSeoDescription,
+      images: [DEFAULT_OG_IMAGE.url],
     },
   };
 }
@@ -116,11 +125,17 @@ export default async function HomePage() {
 
   const siteUrl = getSiteUrl();
 
+  const sameAs = [content.social.instagramUrl, content.social.tiktokUrl].filter(
+    Boolean
+  );
+
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: content.settings.brandName,
     url: siteUrl,
+    logo: toAbsoluteUrl(content.settings.logoUrl || "/assets/brand/logo.png"),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     servesCuisine: "Chinese",
     description: content.settings.defaultSeoDescription,
     hasMenu: `${siteUrl}/menu`,
@@ -457,7 +472,7 @@ export default async function HomePage() {
                     aspectClass="aspect-[16/10]"
                   />
                   <div className="p-6 pb-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B88E44]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8C6621]">
                       {loc.neighborhoodTag}
                     </p>
                     <h3 className="mt-1 font-serif-display text-2xl font-semibold text-[#1C1917]">
@@ -478,6 +493,19 @@ export default async function HomePage() {
                           ? loc.hours
                           : "Daily 10:30 AM – 10:00 PM"}
                       </p>
+                      {loc.phone.trim() && (
+                        <p>
+                          <span className="font-semibold text-[#1C1917]">
+                            Phone:{" "}
+                          </span>
+                          <a
+                            href={toTelHref(loc.phone)}
+                            className="font-medium text-[#1C1917] underline hover:text-[#8B1E1E]"
+                          >
+                            {loc.phone}
+                          </a>
+                        </p>
+                      )}
                       <p>
                         <span className="font-semibold text-[#1C1917]">
                           Lunch Box:{" "}

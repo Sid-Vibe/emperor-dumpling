@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getActiveSiteContent } from "@/lib/content-loader";
-import { getFullAddress } from "@/lib/utils";
+import { getFullAddress, toTelHref } from "@/lib/utils";
 import { PublicShell } from "@/components/PublicShell";
 import { ContactInquiryForm } from "@/components/ContactInquiryForm";
 
@@ -125,16 +125,30 @@ export default async function ContactPage() {
                         </span>
                       </p>
                       <p className="flex items-start gap-2">
-                        <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#8B1E1E]" />
-                        <span>
-                          {loc.phone.trim() || "Phone pending confirmation"}
-                        </span>
+                        <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#8B1E1E]" aria-hidden="true" />
+                        {loc.phone.trim() ? (
+                          <a
+                            href={toTelHref(loc.phone)}
+                            className="font-medium text-[#1C1917] underline hover:text-[#8B1E1E]"
+                          >
+                            {loc.phone}
+                          </a>
+                        ) : (
+                          <span>Available in-store</span>
+                        )}
                       </p>
                       <p className="flex items-start gap-2">
-                        <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#8B1E1E]" />
-                        <span>
-                          {loc.email.trim() || "Email pending confirmation"}
-                        </span>
+                        <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#8B1E1E]" aria-hidden="true" />
+                        {loc.email.trim() ? (
+                          <a
+                            href={`mailto:${loc.email}`}
+                            className="underline hover:text-[#8B1E1E]"
+                          >
+                            {loc.email}
+                          </a>
+                        ) : (
+                          <span>info@emperor-dumpling.com</span>
+                        )}
                       </p>
                     </div>
                   </div>

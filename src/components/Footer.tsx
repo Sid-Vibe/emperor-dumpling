@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import type { SiteContent } from "@/lib/types";
-import { getFullAddress } from "@/lib/utils";
+import { getFullAddress, toTelHref } from "@/lib/utils";
 
 export function Footer({
   content,
@@ -85,22 +85,31 @@ export function Footer({
                     {loc.name}
                   </Link>
                   <p className="mt-0.5 flex items-start gap-1.5 text-xs text-[#A8A29E]">
-                    <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-[#B88E44]" />
+                    <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-[#B88E44]" aria-hidden="true" />
                     <span>{getFullAddress(loc)}</span>
                   </p>
-                  <div className="mt-1.5 flex items-center gap-3 text-[11px]">
+                  {loc.phone.trim() && (
+                    <a
+                      href={toTelHref(loc.phone)}
+                      className="mt-1 inline-flex items-center gap-1.5 py-0.5 text-xs text-[#E7E0D6] underline decoration-[#D4AF6A]/60 underline-offset-2 transition hover:text-[#D4AF6A]"
+                    >
+                      <Phone className="h-3 w-3 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+                      <span>{loc.phone}</span>
+                    </a>
+                  )}
+                  <div className="mt-1.5 flex items-center gap-4 text-xs">
                     <a
                       href={loc.orderingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-0.5 font-medium text-[#E7E0D6] underline decoration-[#8B1E1E] underline-offset-4 hover:text-white"
+                      className="inline-flex items-center gap-0.5 py-1 font-medium text-[#E7E0D6] underline decoration-[#D4AF6A] underline-offset-4 hover:text-white"
                     >
                       Order Online
-                      <ArrowUpRight className="h-3 w-3" />
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                     </a>
                     <Link
                       href={`/locations/${loc.slug}${previewSuffix}`}
-                      className="text-[#A8A29E] hover:text-white"
+                      className="py-1 text-[#C4BDB3] hover:text-white"
                     >
                       Store Info
                     </Link>
@@ -234,7 +243,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col justify-between gap-4 border-t border-[#2E2A27] pt-6 text-xs text-[#78716C] sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col justify-between gap-4 border-t border-[#2E2A27] pt-6 text-xs text-[#A8A29E] sm:flex-row sm:items-center">
           <p>{settings.copyrightText}</p>
           <div className="flex items-center gap-6">
             <Link

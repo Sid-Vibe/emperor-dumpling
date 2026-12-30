@@ -5,6 +5,13 @@ export interface OpeningHoursSpecification {
   closes: string;
 }
 
+export const DEFAULT_OG_IMAGE = {
+  url: "/assets/og-share.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Emperor Dumpling — Housemade Dumplings & Chinese Food in Manhattan, NYC",
+};
+
 export function getSiteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL || "https://www.nydumpling.com"

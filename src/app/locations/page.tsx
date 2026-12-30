@@ -6,9 +6,9 @@ import { LocationsFinderClient } from "@/components/LocationsFinderClient";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Manhattan Locations | Times Square, Herald Square, Chelsea, Midtown East, UES",
+  title: "Manhattan Locations",
   description:
-    "Find all five Emperor Dumpling Manhattan NYC locations with addresses, Google Maps directions, hours, and direct online ordering links.",
+    "Find all 5 Emperor Dumpling locations in Manhattan: Times Square, Herald Square, Chelsea, Midtown East and Upper East Side, with hours and directions.",
   alternates: { canonical: "/locations" },
 };
 

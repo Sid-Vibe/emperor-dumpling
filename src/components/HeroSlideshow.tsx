@@ -213,49 +213,53 @@ export function HeroSlideshow({
           <p className="rounded-md bg-[#14100E]/75 px-3 py-1 text-xs font-medium tracking-wide text-[#F5E6C8] backdrop-blur-xs">
             {slides[index].label}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
-              className="focus-ring flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
+              className="focus-ring flex h-10 w-10 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
             >
               {paused ? (
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
-                <Pause className="h-3.5 w-3.5" />
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
               )}
             </button>
             <button
               type="button"
               onClick={prevSlide}
               aria-label="Previous hero photo"
-              className="focus-ring flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
+              className="focus-ring flex h-10 w-10 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-1.5 px-1">
+            <div className="flex items-center px-0.5">
               {slides.map((s, i) => (
                 <button
                   key={s.src}
                   type="button"
                   onClick={() => setIndex(i)}
                   aria-label={`Slide ${i + 1}: ${s.label}`}
-                  className={`h-2 rounded-full transition-all ${
-                    i === index
-                      ? "w-6 bg-[#D4AF6A]"
-                      : "w-2 bg-white/45 hover:bg-white/80"
-                  }`}
-                />
+                  className="focus-ring flex h-8 items-center justify-center px-1"
+                >
+                  <span
+                    className={`block h-2 rounded-full transition-all ${
+                      i === index
+                        ? "w-6 bg-[#D4AF6A]"
+                        : "w-2 bg-white/45 hover:bg-white/80"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
             <button
               type="button"
               onClick={nextSlide}
               aria-label="Next hero photo"
-              className="focus-ring flex h-9 w-9 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
+              className="focus-ring flex h-10 w-10 items-center justify-center rounded-lg border border-white/35 bg-[#14100E]/65 text-white backdrop-blur-xs transition hover:bg-white hover:text-[#171311]"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>

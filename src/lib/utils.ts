@@ -69,6 +69,13 @@ export function getFullAddress(loc: LocationData): string {
     : `${loc.address}, ${loc.cityState}`;
 }
 
+export function toTelHref(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (!digits) return "";
+  const e164 = digits.length === 10 ? `+1${digits}` : `+${digits}`;
+  return `tel:${e164}`;
+}
+
 export function haversineMiles(
   lat1: number,
   lon1: number,
