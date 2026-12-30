@@ -4,6 +4,7 @@ import { SiteProvider } from "./SiteContext";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { OrderOnlineModal } from "./OrderOnlineModal";
+import { HolidayPromoPopup } from "./HolidayPromoPopup";
 
 export function PublicShell({
   content,
@@ -16,6 +17,10 @@ export function PublicShell({
   overlayHeroHeader?: boolean;
   children: React.ReactNode;
 }) {
+  const timesSquareUrl =
+    content.locations.find((l) => l.slug === "times-square")?.orderingUrl ||
+    "https://toast.app/r/emperor-dumpling-8th-ave-nro-688-8th-avenue/order";
+
   return (
     <SiteProvider locations={content.locations} isDraftPreview={isDraftPreview}>
       <div className="relative flex min-h-screen flex-col">
@@ -31,6 +36,10 @@ export function PublicShell({
         </main>
         <Footer content={content} isDraftPreview={isDraftPreview} />
         <OrderOnlineModal />
+        <HolidayPromoPopup
+          timesSquareOrderingUrl={timesSquareUrl}
+          disabled={isDraftPreview}
+        />
       </div>
     </SiteProvider>
   );
